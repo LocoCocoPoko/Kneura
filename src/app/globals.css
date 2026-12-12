@@ -32,8 +32,8 @@ html {
   scroll-padding-top: 72px;
 }
 
-html[data-kneura-large-text="true"] {
-  font-size: 18px;
+html.kneura-large-text {
+  font-size: 118% !important;
 }
 
 body {

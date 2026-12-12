@@ -91,7 +91,7 @@ export default function AccessibilityPage() {
 
       {/* Language, readable text comfort, and voice guidance */}
       <section className="surface-section grid gap-x-8 gap-y-8 lg:grid-cols-12">
-        <div className="space-y-4 lg:col-span-7">
+        <div className="flex flex-col gap-6 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm lg:col-span-7">
           <div className="flex items-center gap-2">
             <Languages className="h-4 w-4 text-[#6B7280]" aria-hidden="true" />
             <h2 className="section-heading">{ui.languageCardTitle}</h2>
@@ -136,8 +136,8 @@ export default function AccessibilityPage() {
           <p className="text-xs leading-relaxed text-[#6B7280]">{locale.translationDisclaimer}</p>
         </div>
 
-        <div className="space-y-7 lg:col-span-5">
-          <section className="space-y-3 border-t border-[#E5E7EB] pt-5">
+        <div className="flex flex-col gap-6 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm lg:col-span-5">
+          <section className="space-y-3">
             <div className="flex items-center gap-2">
               <Type className="h-4 w-4 text-[#6B7280]" aria-hidden="true" />
               <h2 className="section-heading">{ui.readableTextTitle}</h2>
@@ -149,7 +149,7 @@ export default function AccessibilityPage() {
                 type="checkbox"
                 checked={hydrated && state.preferences.largeText}
                 onChange={toggleLargeText}
-                className="h-4 w-4 rounded accent-[#0F766E]"
+                className="h-5 w-5 cursor-pointer rounded accent-[#0F766E]"
               />
             </label>
           </section>
@@ -163,8 +163,8 @@ export default function AccessibilityPage() {
       </section>
 
       {/* Plain-language medical information glossary */}
-      <section className="surface-section space-y-5">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+      <section className="surface-section space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm">
           <div>
             <h2 className="section-heading">{ui.glossaryHeading}</h2>
             <p className="mt-1 text-sm text-[#6B7280]">{ui.glossarySub}</p>
@@ -182,9 +182,9 @@ export default function AccessibilityPage() {
           </div>
         </div>
 
-        <div className="grid gap-x-8 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2">
           {filteredGlossary.map((entry) => (
-            <article key={entry.term} className="border-t border-[#E5E7EB] py-4">
+            <article key={entry.term} className="rounded-xl border border-slate-200/90 bg-white p-5 shadow-sm">
               <h3 className="text-sm font-semibold text-[#111827]">{entry.term}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-[#374151]">{entry.plainMeaning}</p>
               <p className="mt-2 text-xs leading-relaxed text-[#6B7280]">
@@ -195,7 +195,7 @@ export default function AccessibilityPage() {
         </div>
 
         {filteredGlossary.length === 0 && (
-          <p className="border-t border-[#E5E7EB] py-4 text-sm text-[#6B7280]">
+          <p className="rounded-xl border border-slate-200/90 bg-white p-5 text-sm text-[#6B7280] shadow-sm">
             No glossary terms matched &ldquo;{glossaryQuery}&rdquo;.
           </p>
         )}
