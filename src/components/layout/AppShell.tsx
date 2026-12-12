@@ -67,7 +67,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         className={`sticky top-0 z-40 border-b backdrop-blur-md transition-colors ${isHome ? "home-glass-nav border-white/20 bg-white/10 text-white" : "border-blue-200/70 bg-white/90"}`}
         style={isHome && scrolled ? { backgroundColor: "rgba(10, 86, 194, 0.92)" } : undefined}
       >
-        <div data-testid="product-header" className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6">
+        <div data-testid="product-header" className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6 xl:gap-6">
           <Link href="/" className="shrink-0 rounded-md" onClick={() => setMobileOpen(false)} aria-label="KNEURA">
             <BrandMark compact light={isHome} />
           </Link>
@@ -80,7 +80,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 : active ? "bg-blue-50 text-[#0F766E]" : "text-slate-500 hover:bg-blue-50 hover:text-slate-900";
               return (
                 <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined}
-                  className={`whitespace-nowrap rounded-md px-2 py-1.5 text-xs font-medium transition-colors ${colors}`}>
+                  className={`shrink-0 whitespace-nowrap rounded-md px-2 py-1.5 font-medium transition-colors ${isMalayalam ? "text-[11px]" : "text-xs"} ${colors}`}>
                   {item.label}
                 </Link>
               );
@@ -163,12 +163,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {hydrated && recoveredFromCorruption && <div className="relative border-b border-slate-200 bg-slate-50"><div className="mx-auto max-w-7xl px-4 py-2 text-xs text-slate-600 sm:px-6">Stored browser data could not be read cleanly and was safely restored to default settings.</div></div>}
 
       <main id="main-content" className={`kneura-main relative w-full flex-1 ${isHome ? "" : "mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-10"}`}>{children}</main>
-      <footer className="mt-8 border-t border-blue-200/70 bg-[#DCE7F8]">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 text-xs text-slate-500 sm:px-6 lg:flex-row lg:items-start lg:justify-between">
-          <div className="max-w-2xl"><p className="font-medium text-slate-700">KNEURA — Knee Neural Understanding &amp; Rehabilitation Assistant</p><p className="mt-1 leading-relaxed">{locale.dashboard.tagline} · {locale.translationDisclaimer}</p></div>
-          <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-4 gap-y-2">
-            {primaryNav.filter((item) => item.href !== "/").map((item) => <Link key={item.href} href={item.href} className="hover:text-slate-900">{item.label}</Link>)}
-          </nav>
+      <footer className="mt-8 border-t border-blue-200/20 bg-[#0F172A] text-slate-300">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
+          <div className="grid gap-8 md:grid-cols-2 md:gap-12">
+            <div className="max-w-md space-y-3">
+              <BrandMark compact light />
+              <p className="text-xs leading-relaxed text-slate-300">KNEURA — Knee Neural Understanding &amp; Rehabilitation Assistant</p>
+              <p className="text-sm leading-relaxed text-slate-400">{locale.dashboard.tagline}</p>
+            </div>
+            <nav aria-label="Footer navigation" className="grid grid-cols-2 content-start gap-x-6 gap-y-4 text-xs md:pt-1 lg:grid-cols-3">
+              {primaryNav.filter((item) => item.href !== "/").map((item) => <Link key={item.href} href={item.href} className="w-fit rounded-sm leading-relaxed transition-colors hover:text-cyan-200 focus-visible:outline-cyan-200">{item.label}</Link>)}
+            </nav>
+          </div>
+          <p className="mt-8 border-t border-white/10 pt-5 text-xs leading-relaxed text-slate-400">{locale.translationDisclaimer}</p>
         </div>
       </footer>
     </div>

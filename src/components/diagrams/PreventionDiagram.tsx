@@ -1,174 +1,130 @@
 import React from "react";
 
 export function PreventionDiagram({ moduleId }: { moduleId: string }) {
-  if (moduleId === "knee-warmups") {
-    return (
-      <svg viewBox="0 0 360 240" className="w-full h-auto" aria-hidden="true" focusable="false">
-        <rect width="360" height="240" rx="20" fill="#F5FAFB" />
-        <circle cx="82" cy="73" r="42" fill="#E9F5F7" />
-        <circle cx="82" cy="73" r="28" fill="none" stroke="#CDE8EC" strokeWidth="1.5" />
-        <path d="M36 207H324" stroke="#C8DCE0" strokeWidth="2" strokeLinecap="round" />
-        <ellipse cx="190" cy="204" rx="55" ry="7" fill="#DCEDEF" />
+  const knownModule = [
+    "knee-warmups",
+    "strengthening-mobility",
+    "stability-balance",
+    "recreational-football",
+    "injury-prevention-education",
+  ].includes(moduleId);
 
-        {/* Light fingertip support */}
-        <path d="M282 89V207M268 207H296M271 89H293" fill="none" stroke="#8DB8C0" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M280 93V207" stroke="#B9D6DA" strokeWidth="1.5" />
+  if (!knownModule) return null;
 
-        {/* A relaxed, upright torso with a softly bent active knee */}
-        <circle cx="161" cy="42" r="14" fill="#C7E9E6" />
-        <path d="M148 39C150 27 170 24 176 37C169 34 160 35 151 43Z" fill="#0F766E" />
-        <path d="M157 56L158 65" stroke="#0F766E" strokeWidth="8" strokeLinecap="round" />
-        <path d="M148 65Q158 59 171 65L184 102Q184 111 174 119L147 108Q143 96 145 79Z" fill="#0F766E" />
-        <path d="M151 72Q141 84 139 101" fill="none" stroke="#0F766E" strokeWidth="13" strokeLinecap="round" />
-        <path d="M151 72Q141 84 139 101" fill="none" stroke="#C7E9E6" strokeWidth="8" strokeLinecap="round" />
-        <path d="M169 71Q194 77 218 85L267 94" fill="none" stroke="#0F766E" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M169 71Q194 77 218 85L267 94" fill="none" stroke="#C7E9E6" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M267 94Q272 93 276 94" fill="none" stroke="#C7E9E6" strokeWidth="8" strokeLinecap="round" />
+  return (
+    <svg viewBox="0 0 360 240" className="w-full h-auto" aria-hidden="true" focusable="false">
+      <rect width="360" height="240" rx="20" fill="#F5FAFB" />
+      <circle cx="316" cy="42" r="46" fill="#E9F5F7" opacity="0.72" />
+      <circle cx="316" cy="42" r="29" fill="none" stroke="#CDE8EC" strokeWidth="1.25" opacity="0.8" />
 
-        {/* Steady leg */}
-        <path d="M157 110Q164 113 173 115L174 157L177 194" fill="none" stroke="#0F766E" strokeWidth="19" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M157 110Q164 113 173 115L174 157L177 194" fill="none" stroke="#C7E9E6" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M177 194Q185 194 192 199Q195 202 192 205H170Q169 200 177 194Z" fill="#38AFC3" />
-        {/* Controlled bend */}
-        <path d="M171 115Q188 125 202 144L194 173L216 194" fill="none" stroke="#0F766E" strokeWidth="19" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M171 115Q188 125 202 144L194 173L216 194" fill="none" stroke="#C7E9E6" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M216 194Q224 194 231 199Q234 202 230 205H209Q208 200 216 194Z" fill="#38AFC3" />
+      {moduleId === "knee-warmups" && (
+        <>
+          {/* Two smooth joint segments pivot through a gentle range of motion. */}
+          <path d="M139 48C157 68 171 91 181 115" fill="none" stroke="#0F766E" strokeWidth="24" strokeLinecap="round" />
+          <path d="M139 48C157 68 171 91 181 115" fill="none" stroke="#C7E9E6" strokeWidth="15" strokeLinecap="round" />
+          <path d="M181 137C198 158 218 177 244 192" fill="none" stroke="#0F766E" strokeWidth="24" strokeLinecap="round" />
+          <path d="M181 137C198 158 218 177 244 192" fill="none" stroke="#C7E9E6" strokeWidth="15" strokeLinecap="round" />
+          <path d="M181 137L265 137" fill="none" stroke="#38AFC3" strokeWidth="13" strokeLinecap="round" opacity="0.2" />
+          <path d="M181 137L265 137" fill="none" stroke="#38AFC3" strokeWidth="2" strokeDasharray="4 6" strokeLinecap="round" opacity="0.8" />
+          <path d="M202 100A47 47 0 0 1 231 128" fill="none" stroke="#38AFC3" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M213 91A61 61 0 0 1 251 129" fill="none" stroke="#83D2DF" strokeWidth="2" strokeLinecap="round" />
+          <path d="M225 126L232 129L231 121" fill="none" stroke="#38AFC3" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="181" cy="126" r="29" fill="#67E8F9" opacity="0.12" />
+          <circle cx="181" cy="126" r="21" fill="none" stroke="#8AD4DE" strokeWidth="1.25" />
+          <circle cx="181" cy="126" r="13" fill="#D8F0F3" stroke="#0F766E" strokeWidth="2" />
+          <circle cx="181" cy="126" r="4" fill="#38AFC3" />
+        </>
+      )}
 
-        {/* Gentle range-of-motion arcs */}
-        <path d="M222 128Q235 141 232 158" fill="none" stroke="#38AFC3" strokeWidth="2.5" strokeLinecap="round" />
-        <path d="M231 123Q247 142 242 164" fill="none" stroke="#83D2DF" strokeWidth="2" strokeLinecap="round" />
-        <path d="M219 156L226 157L223 150" fill="none" stroke="#38AFC3" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="202" cy="144" r="4" fill="#38AFC3" />
-      </svg>
-    );
-  }
+      {moduleId === "strengthening-mobility" && (
+        <>
+          {/* A load-spreading beam distributes force across three supported joints. */}
+          <rect x="63" y="82" width="234" height="14" rx="7" fill="#0F766E" />
+          <rect x="72" y="85" width="216" height="5" rx="2.5" fill="#C7E9E6" />
+          {[108, 180, 252].map((x) => (
+            <g key={x}>
+              <path d={`M${x} 43V70`} stroke="#38AFC3" strokeWidth="2.5" strokeLinecap="round" />
+              <path d={`M${x - 6} 64L${x} 71L${x + 6} 64`} fill="none" stroke="#38AFC3" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+              <path d={`M${x} 101V123`} stroke="#0F766E" strokeWidth="16" strokeLinecap="round" />
+              <path d={`M${x} 101V123`} stroke="#C7E9E6" strokeWidth="9" strokeLinecap="round" />
+              <path d={`M${x} 151V174`} stroke="#0F766E" strokeWidth="16" strokeLinecap="round" />
+              <path d={`M${x} 151V174`} stroke="#C7E9E6" strokeWidth="9" strokeLinecap="round" />
+              <circle cx={x} cy="137" r="14" fill="#DDF3F5" stroke="#0F766E" strokeWidth="2" />
+              <circle cx={x} cy="137" r="4" fill="#38AFC3" />
+            </g>
+          ))}
+          <rect x="49" y="179" width="262" height="13" rx="6.5" fill="#0F766E" />
+          <rect x="61" y="182" width="238" height="4" rx="2" fill="#C7E9E6" />
+          <path d="M108 203H252" stroke="#B7DDE2" strokeWidth="2" strokeLinecap="round" />
+          <path d="M134 198L126 203L134 208M226 198L234 203L226 208" fill="none" stroke="#38AFC3" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </>
+      )}
 
-  if (moduleId === "strengthening-mobility") {
-    return (
-      <svg viewBox="0 0 360 240" className="w-full h-auto" aria-hidden="true" focusable="false">
-        <rect width="360" height="240" rx="20" fill="#F5FAFB" />
-        <circle cx="282" cy="66" r="42" fill="#E9F5F7" />
-        <circle cx="282" cy="66" r="25" fill="none" stroke="#CDE8EC" strokeWidth="1.5" />
-        <path d="M36 207H324" stroke="#C8DCE0" strokeWidth="2" strokeLinecap="round" />
-        <ellipse cx="170" cy="204" rx="56" ry="7" fill="#DCEDEF" />
+      {moduleId === "stability-balance" && (
+        <>
+          {/* A centered target projects to a broad, stable support footprint. */}
+          <circle cx="180" cy="75" r="49" fill="#67E8F9" opacity="0.08" />
+          <circle cx="180" cy="75" r="34" fill="none" stroke="#B8E1E6" strokeWidth="1.25" />
+          <circle cx="180" cy="75" r="24" fill="none" stroke="#38AFC3" strokeWidth="1.5" opacity="0.8" />
+          <circle cx="180" cy="75" r="13" fill="#D8F0F3" stroke="#0F766E" strokeWidth="2" />
+          <circle cx="180" cy="75" r="4" fill="#38AFC3" />
+          <path d="M180 96V176" stroke="#38AFC3" strokeWidth="2" strokeDasharray="4 6" strokeLinecap="round" />
+          <path d="M130 108C119 126 121 145 139 157M230 108C241 126 239 145 221 157" fill="none" stroke="#83D2DF" strokeWidth="2" strokeDasharray="4 6" strokeLinecap="round" />
+          <path d="M126 124L119 126L122 118M234 124L241 126L238 118" fill="none" stroke="#38AFC3" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <ellipse cx="180" cy="184" rx="83" ry="17" fill="#DDF0F2" />
+          <path d="M108 184C111 174 123 171 135 175C145 179 149 186 146 191C138 196 116 195 108 184Z" fill="#0F766E" />
+          <path d="M214 184C217 174 229 171 241 175C251 179 255 186 252 191C244 196 222 195 214 184Z" fill="#0F766E" />
+          <path d="M118 182L135 182M116 187L138 187M224 182L241 182M222 187L244 187" stroke="#BDE9ED" strokeWidth="1.5" strokeLinecap="round" />
+          <circle cx="180" cy="176" r="5" fill="#38AFC3" stroke="#F5FAFB" strokeWidth="2" />
+          <path d="M154 212H206" stroke="#C8DCE0" strokeWidth="2" strokeLinecap="round" />
+        </>
+      )}
 
-        {/* Chair set just behind the rising figure */}
-        <path d="M225 111V157Q225 160 229 160H279M234 160V207M271 160V207M225 119H247" fill="none" stroke="#78AAB3" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M225 111V157Q225 160 229 160H279" fill="none" stroke="#C6E3E6" strokeWidth="2" strokeLinecap="round" />
+      {moduleId === "recreational-football" && (
+        <>
+          {/* Curved cutting paths and angled sole marks show controlled footwork. */}
+          <path d="M56 179C96 174 109 144 141 132C169 122 190 127 213 143C238 161 254 157 282 135" fill="none" stroke="#BCE5E9" strokeWidth="2" strokeDasharray="3 7" strokeLinecap="round" />
+          <path d="M67 199C114 197 128 176 152 162C178 147 200 150 224 164" fill="none" stroke="#38AFC3" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M215 156L225 164L212 167" fill="none" stroke="#38AFC3" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M180 108A45 45 0 0 1 221 138" fill="none" stroke="#0F766E" strokeWidth="2" strokeLinecap="round" />
+          <path d="M213 133L221 140L223 130" fill="none" stroke="#0F766E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <g transform="translate(141 132) rotate(-34)">
+            <path d="M-10 -25C-3 -30 5 -28 9 -21L12 8C13 17 7 25 0 25C-7 25 -13 17 -12 8L-9 -19Z" fill="#C7E9E6" stroke="#0F766E" strokeWidth="2" />
+            <path d="M-7 -9H7M-8 -2H8M-8 5H8M-6 12H6" stroke="#38AFC3" strokeWidth="1.5" strokeLinecap="round" />
+          </g>
+          <g transform="translate(218 155) rotate(24)">
+            <path d="M-10 -25C-3 -30 5 -28 9 -21L12 8C13 17 7 25 0 25C-7 25 -13 17 -12 8L-9 -19Z" fill="#DDF3F5" stroke="#0F766E" strokeWidth="2" />
+            <path d="M-7 -9H7M-8 -2H8M-8 5H8M-6 12H6" stroke="#38AFC3" strokeWidth="1.5" strokeLinecap="round" />
+          </g>
+          <g transform="translate(292 181)">
+            <circle r="17" fill="#D8F0F3" stroke="#0F766E" strokeWidth="2" />
+            <path d="M0 -7L7 -2L4 6H-4L-7 -2Z" fill="#0F766E" />
+            <path d="M0 -7V-17M7 -2L16 -6M4 6L10 14M-4 6L-10 14M-7 -2L-16 -6" fill="none" stroke="#38AFC3" strokeWidth="1.4" strokeLinecap="round" />
+          </g>
+          <path d="M34 213H326" stroke="#C8DCE0" strokeWidth="2" strokeLinecap="round" />
+        </>
+      )}
 
-        {/* Leaning torso and head */}
-        <circle cx="132" cy="48" r="14" fill="#C7E9E6" />
-        <path d="M120 45C122 32 141 30 147 43C139 39 130 41 122 50Z" fill="#0F766E" />
-        <path d="M132 62L137 71" stroke="#0F766E" strokeWidth="8" strokeLinecap="round" />
-        <path d="M123 70Q132 64 145 71L171 102Q176 109 169 119L140 124Q130 115 126 100Z" fill="#0F766E" />
-        <path d="M128 75Q151 80 169 88L198 95" fill="none" stroke="#0F766E" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M128 75Q151 80 169 88L198 95" fill="none" stroke="#C7E9E6" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M141 78Q164 84 183 101" fill="none" stroke="#0F766E" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M141 78Q164 84 183 101" fill="none" stroke="#C7E9E6" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
-
-        {/* Legs transferring weight into a steady stand */}
-        <path d="M148 116Q157 119 169 120L171 155L166 194" fill="none" stroke="#0F766E" strokeWidth="19" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M148 116Q157 119 169 120L171 155L166 194" fill="none" stroke="#C7E9E6" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M166 194Q174 194 181 199Q184 202 181 205H160Q159 200 166 194Z" fill="#38AFC3" />
-        <path d="M160 117Q177 120 192 139L203 171L208 194" fill="none" stroke="#0F766E" strokeWidth="19" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M160 117Q177 120 192 139L203 171L208 194" fill="none" stroke="#C7E9E6" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M208 194Q216 194 223 199Q226 202 223 205H202Q201 200 208 194Z" fill="#38AFC3" />
-
-        {/* Upward drive cue */}
-        <path d="M250 145V91" fill="none" stroke="#38AFC3" strokeWidth="3" strokeLinecap="round" />
-        <path d="M243 101L250 91L257 101" fill="none" stroke="#38AFC3" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M239 150H260" stroke="#B4DDE2" strokeWidth="2" strokeLinecap="round" />
-        <circle cx="192" cy="139" r="4" fill="#38AFC3" />
-      </svg>
-    );
-  }
-
-  if (moduleId === "stability-balance") {
-    return (
-      <svg viewBox="0 0 360 240" className="w-full h-auto" aria-hidden="true" focusable="false">
-        <rect width="360" height="240" rx="20" fill="#F5FAFB" />
-        <circle cx="82" cy="72" r="43" fill="#E9F5F7" />
-        <circle cx="82" cy="72" r="27" fill="none" stroke="#CDE8EC" strokeWidth="1.5" />
-        <path d="M36 207H324" stroke="#C8DCE0" strokeWidth="2" strokeLinecap="round" />
-        <ellipse cx="172" cy="204" rx="43" ry="7" fill="#DCEDEF" />
-
-        {/* Quiet hand support */}
-        <path d="M280 81V207M267 207H293M269 81H291" fill="none" stroke="#8DB8C0" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M278 84V207" stroke="#B9D6DA" strokeWidth="1.5" />
-
-        {/* Alignment guide and stable base */}
-        <path d="M166 57V193" fill="none" stroke="#57B9C9" strokeWidth="2" strokeDasharray="4 6" strokeLinecap="round" opacity="0.75" />
-        <path d="M143 202Q167 195 192 202" fill="none" stroke="#38AFC3" strokeWidth="3" strokeLinecap="round" />
-
-        <circle cx="166" cy="40" r="14" fill="#C7E9E6" />
-        <path d="M153 37C155 25 174 23 180 36C172 33 163 34 155 42Z" fill="#0F766E" />
-        <path d="M162 54L163 63" stroke="#0F766E" strokeWidth="8" strokeLinecap="round" />
-        <path d="M152 63Q163 58 175 64L183 103Q182 113 171 119L146 108Q144 95 146 78Z" fill="#0F766E" />
-
-        {/* Relaxed balancing arm and lightly supported hand */}
-        <path d="M153 71Q143 81 136 96L130 119" fill="none" stroke="#0F766E" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M153 71Q143 81 136 96L130 119" fill="none" stroke="#C7E9E6" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M174 71Q197 74 220 81L266 86" fill="none" stroke="#0F766E" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M174 71Q197 74 220 81L266 86" fill="none" stroke="#C7E9E6" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
-
-        {/* Lifted leg */}
-        <path d="M155 110Q172 112 188 128L203 121L205 103" fill="none" stroke="#0F766E" strokeWidth="18" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M155 110Q172 112 188 128L203 121L205 103" fill="none" stroke="#C7E9E6" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M205 103Q207 98 207 94" fill="none" stroke="#C7E9E6" strokeWidth="9" strokeLinecap="round" />
-        {/* Grounded leg */}
-        <path d="M158 111Q164 115 171 117L168 155L168 194" fill="none" stroke="#0F766E" strokeWidth="19" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M158 111Q164 115 171 117L168 155L168 194" fill="none" stroke="#C7E9E6" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M168 194Q176 194 183 199Q186 202 183 205H162Q161 200 168 194Z" fill="#38AFC3" />
-        <circle cx="188" cy="128" r="4" fill="#38AFC3" />
-      </svg>
-    );
-  }
-
-  if (moduleId === "recreational-football") {
-    return (
-      <svg viewBox="0 0 360 240" className="w-full h-auto" aria-hidden="true" focusable="false">
-        <rect width="360" height="240" rx="20" fill="#F5FAFB" />
-        <circle cx="79" cy="69" r="42" fill="#E9F5F7" />
-        <path d="M36 207H324" stroke="#C8DCE0" strokeWidth="2" strokeLinecap="round" />
-        <ellipse cx="177" cy="204" rx="49" ry="7" fill="#DCEDEF" />
-
-        {/* Curved approach and controlled deceleration */}
-        <path d="M310 76C295 99 277 119 254 136" fill="none" stroke="#65C5D2" strokeWidth="2.5" strokeDasharray="5 7" strokeLinecap="round" />
-        <path d="M257 129L252 138L263 137" fill="none" stroke="#38AFC3" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-
-        {/* Athletic torso pitched forward, arms open for balance */}
-        <circle cx="164" cy="43" r="14" fill="#C7E9E6" />
-        <path d="M152 40C154 28 173 26 179 39C171 35 161 37 154 45Z" fill="#0F766E" />
-        <path d="M163 57L165 66" stroke="#0F766E" strokeWidth="8" strokeLinecap="round" />
-        <path d="M154 66Q165 61 177 67L190 101Q190 111 180 119L151 110Q147 98 149 81Z" fill="#0F766E" />
-        <path d="M155 73Q139 79 126 92L111 96" fill="none" stroke="#0F766E" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M155 73Q139 79 126 92L111 96" fill="none" stroke="#C7E9E6" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M175 71Q194 63 210 57L224 49" fill="none" stroke="#0F766E" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M175 71Q194 63 210 57L224 49" fill="none" stroke="#C7E9E6" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
-
-        {/* Landing leg compresses gently through a bent knee */}
-        <path d="M160 109Q172 114 183 123L168 156L178 188" fill="none" stroke="#0F766E" strokeWidth="19" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M160 109Q172 114 183 123L168 156L178 188" fill="none" stroke="#C7E9E6" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M178 188Q186 190 193 196Q196 199 192 202H172Q170 196 178 188Z" fill="#38AFC3" />
-        {/* Trailing leg follows through */}
-        <path d="M175 111Q194 116 207 131L228 143L249 149" fill="none" stroke="#0F766E" strokeWidth="18" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M175 111Q194 116 207 131L228 143L249 149" fill="none" stroke="#C7E9E6" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M249 149Q257 149 263 153" fill="none" stroke="#C7E9E6" strokeWidth="10" strokeLinecap="round" />
-
-        {/* Soft landing ripples */}
-        <path d="M145 199Q157 193 169 199M140 204Q155 197 171 204" fill="none" stroke="#57B9C9" strokeWidth="2" strokeLinecap="round" opacity="0.8" />
-        <circle cx="183" cy="123" r="4" fill="#38AFC3" />
-
-        {/* Football */}
-        <g transform="translate(284 170) rotate(-25)">
-          <circle cx="0" cy="0" r="18" fill="#D8F0F3" stroke="#0F766E" strokeWidth="2" />
-          <path d="M0 -7L7 -2L4 6H-4L-7 -2Z" fill="#0F766E" />
-          <path d="M0 -7V-18M7 -2L17 -6M4 6L10 15M-4 6L-10 15M-7 -2L-17 -6" fill="none" stroke="#38AFC3" strokeWidth="1.5" strokeLinecap="round" />
-        </g>
-        <path d="M270 191Q284 196 298 191" fill="none" stroke="#B6DCE1" strokeWidth="2" strokeLinecap="round" />
-      </svg>
-    );
-  }
-
-  return null;
+      {moduleId === "injury-prevention-education" && (
+        <>
+          {/* Gradual match-load growth contrasts with an acute spike in the late zone. */}
+          <rect x="267" y="48" width="61" height="154" rx="10" fill="#FFF0DC" opacity="0.72" />
+          <path d="M48 201H323M48 201V48" fill="none" stroke="#AFCBD0" strokeWidth="1.5" strokeLinecap="round" />
+          <path d="M48 163H323M48 124H323M48 86H323" stroke="#DCEBED" strokeWidth="1" strokeDasharray="3 6" />
+          <path d="M58 183C91 180 116 171 143 157C170 143 194 122 219 108C235 99 249 93 266 89" fill="none" stroke="#0F766E" strokeWidth="4" strokeLinecap="round" />
+          <path d="M58 183C91 180 116 171 143 157C170 143 194 122 219 108C235 99 249 93 266 89" fill="none" stroke="#8AD4DE" strokeWidth="1.5" strokeLinecap="round" />
+          <path d="M252 95L277 53L301 127" fill="none" stroke="#D9903D" strokeWidth="3" strokeDasharray="6 6" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M277 53V191" stroke="#E9B66F" strokeWidth="1.5" strokeDasharray="3 6" />
+          <circle cx="58" cy="183" r="4" fill="#38AFC3" stroke="#F5FAFB" strokeWidth="2" />
+          <circle cx="143" cy="157" r="4" fill="#38AFC3" stroke="#F5FAFB" strokeWidth="2" />
+          <circle cx="219" cy="108" r="4" fill="#38AFC3" stroke="#F5FAFB" strokeWidth="2" />
+          <circle cx="266" cy="89" r="5" fill="#0F766E" stroke="#F5FAFB" strokeWidth="2" />
+          <circle cx="277" cy="53" r="5" fill="#F2BD73" stroke="#FFF8EE" strokeWidth="2" />
+          <path d="M286 180A23 23 0 0 1 309 157" fill="none" stroke="#38AFC3" strokeWidth="2" strokeLinecap="round" />
+          <path d="M302 157L310 157L308 165" fill="none" stroke="#38AFC3" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="297" cy="180" r="3" fill="#0F766E" />
+        </>
+      )}
+    </svg>
+  );
 }

@@ -11,6 +11,7 @@ const ILLUSTRATED_MODULE_IDS = new Set([
   "strengthening-mobility",
   "stability-balance",
   "recreational-football",
+  "injury-prevention-education",
 ]);
 
 export default function PreventionPage() {
