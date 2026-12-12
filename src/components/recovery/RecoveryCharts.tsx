@@ -38,10 +38,10 @@ export function RecoveryCharts({
   const recentPain = [...painLogs].slice(0, 7).reverse();
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-x-8 gap-y-8 lg:grid-cols-2">
+    <div className="space-y-4">
+      <div className="grid gap-4 lg:grid-cols-2">
         {/* Chart 1: Sessions Over Time (Duration & Completion Status) */}
-        <div className="space-y-3 border-t border-[#E5E7EB] pt-5">
+        <article className="space-y-3 rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="section-heading">{ui.chartSessionsTitle}</h3>
             {isSample && <span className="text-[10px] font-medium uppercase tracking-wide text-[#6B7280]">Sample</span>}
@@ -138,10 +138,10 @@ export function RecoveryCharts({
               {ui.notCompletedOption}
             </span>
           </div>
-        </div>
+        </article>
 
         {/* Chart 2: Self-Reported Pain Over Time (0-10) */}
-        <div className="space-y-3 border-t border-[#E5E7EB] pt-5">
+        <article className="space-y-3 rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="section-heading">{ui.chartPainTitle}</h3>
             {isSample && <span className="text-[10px] font-medium uppercase tracking-wide text-[#6B7280]">Sample</span>}
@@ -240,7 +240,7 @@ export function RecoveryCharts({
             </svg>
           )}
           <p className="text-[11px] leading-relaxed text-[#6B7280]">{ui.painDisclaimer}</p>
-        </div>
+        </article>
       </div>
 
       {/* Mandatory non-clinical chart disclaimer */}

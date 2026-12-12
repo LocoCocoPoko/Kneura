@@ -38,7 +38,15 @@ export default function RecoveryPage() {
   } = useKneura();
 
   const ui = locale.recovery;
-  const isSampleView = hydrated && state.demoMode;
+  const [selectedRecoveryTab, setSelectedRecoveryTab] = useState<"personal" | "sample" | null>(null);
+  const hasPersonalEntries =
+    state.realSessions.length + state.realPainLogs.length + state.realMobilityLogs.length > 0;
+  const isDemoMode = hydrated && state.demoMode;
+  const isSampleView = hydrated && (
+    state.demoMode ||
+    selectedRecoveryTab === "sample" ||
+    (selectedRecoveryTab === null && !hasPersonalEntries)
+  );
 
   const sessions = isSampleView ? state.demoSessions : state.realSessions;
   const painLogs = isSampleView ? state.demoPainLogs : state.realPainLogs;
@@ -83,7 +91,7 @@ export default function RecoveryPage() {
       durationMinutes: exDuration,
       repetitions: parsedReps,
       clinicianPlanNote: exNote,
-      targetSample: isSampleView,
+      targetSample: isDemoMode,
     });
     setExReps("");
     setExNote("");
@@ -93,7 +101,7 @@ export default function RecoveryPage() {
 
   const handleSavePain = (e: React.FormEvent) => {
     e.preventDefault();
-    logPainEntry(painScore, painNotes, isSampleView);
+    logPainEntry(painScore, painNotes, isDemoMode);
     setPainNotes("");
     setSavedNotice(`${ui.savedToast} (${painScore}/10)`);
     setTimeout(() => setSavedNotice(null), 2600);
@@ -102,7 +110,7 @@ export default function RecoveryPage() {
   const handleSaveMobility = (e: React.FormEvent) => {
     e.preventDefault();
     if (!mobilityNote.trim()) return;
-    logMobilityEntry(mobilityNote, mobilityObs, isSampleView);
+    logMobilityEntry(mobilityNote, mobilityObs, isDemoMode);
     setMobilityNote("");
     setMobilityObs("");
     setSavedNotice(ui.savedToast);
@@ -125,18 +133,21 @@ export default function RecoveryPage() {
         <div
           role="tablist"
           aria-label="Recovery data source"
-          className="segmented-control inline-flex"
+          className="inline-flex gap-1 rounded-full bg-slate-200/80 p-1"
         >
           <button
             type="button"
             role="tab"
             data-testid="recovery-tab-personal"
             aria-selected={!isSampleView}
-            onClick={() => setDemoMode(false)}
-            className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+            onClick={() => {
+              setSelectedRecoveryTab("personal");
+              setDemoMode(false);
+            }}
+            className={`cursor-pointer rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
               !isSampleView
-                ? "bg-white text-[#0F766E]"
-                : "text-[#4B5563] hover:text-[#111827]"
+                ? "bg-[#0F766E] text-white shadow-sm"
+                : "text-slate-700 hover:bg-white/60"
             }`}
           >
             {ui.personalDataTab} ({hydrated ? state.realSessions.length : 0})
@@ -146,11 +157,14 @@ export default function RecoveryPage() {
             role="tab"
             data-testid="recovery-tab-sample"
             aria-selected={isSampleView}
-            onClick={() => setDemoMode(true)}
-            className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+            onClick={() => {
+              setSelectedRecoveryTab("sample");
+              setDemoMode(true);
+            }}
+            className={`cursor-pointer rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
               isSampleView
-                ? "bg-white text-[#0F766E]"
-                : "text-[#4B5563] hover:text-[#111827]"
+                ? "bg-[#0F766E] text-white shadow-sm"
+                : "text-slate-700 hover:bg-white/60"
             }`}
           >
             {ui.sampleDataTab}
@@ -195,9 +209,14 @@ export default function RecoveryPage() {
       )}
 
       {/* Factual summary metrics; this is not a medical recovery score. */}
-      <section aria-label={ui.adherenceCardTitle} className="metric-grid grid grid-cols-2 lg:grid-cols-4">
-        <div className="metric-cell">
-          <p className="text-xs font-medium text-[#6B7280]">{ui.adherenceCardTitle}</p>
+      <section aria-label={ui.adherenceCardTitle} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <article className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
+          <div className="mb-3 flex items-start justify-between gap-3">
+            <p className="text-xs font-medium text-[#6B7280]">{ui.adherenceCardTitle}</p>
+            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
+              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+            </span>
+          </div>
           <p className="mt-2 font-heading text-2xl font-semibold tabular-nums text-[#111827]">
             {hydrated ? `${completedCount} / ${sessions.length}` : "0 / 0"}
           </p>
@@ -206,20 +225,30 @@ export default function RecoveryPage() {
               ? `${adherencePct}% ${ui.completedSessionsLabel}`
               : ui.emptySessions}
           </p>
-        </div>
+        </article>
 
-        <div className="metric-cell">
-          <p className="text-xs font-medium text-[#6B7280]">{ui.totalDurationLabel}</p>
+        <article className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
+          <div className="mb-3 flex items-start justify-between gap-3">
+            <p className="text-xs font-medium text-[#6B7280]">{ui.totalDurationLabel}</p>
+            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-sky-700">
+              <Clock className="h-4 w-4" aria-hidden="true" />
+            </span>
+          </div>
           <p className="mt-2 font-heading text-2xl font-semibold tabular-nums text-[#111827]">
             {hydrated ? `${totalMinutes} min` : "0 min"}
           </p>
           <p className="mt-1 text-xs text-[#6B7280]">
             {sessions.length} {locale.dashboard.sessionsPlural}
           </p>
-        </div>
+        </article>
 
-        <div className="metric-cell">
-          <p className="text-xs font-medium text-[#6B7280]">{ui.latestPainLabel}</p>
+        <article className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
+          <div className="mb-3 flex items-start justify-between gap-3">
+            <p className="text-xs font-medium text-[#6B7280]">{ui.latestPainLabel}</p>
+            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-rose-50 text-rose-700">
+              <HeartPulse className="h-4 w-4" aria-hidden="true" />
+            </span>
+          </div>
           <p className="mt-2 font-heading text-2xl font-semibold tabular-nums text-[#111827]">
             {hydrated && latestPain ? `${latestPain.score} / 10` : "—"}
           </p>
@@ -231,26 +260,29 @@ export default function RecoveryPage() {
                 })
               : ui.emptyPain}
           </p>
-        </div>
+        </article>
 
-        <div className="metric-cell">
-          <p className="text-xs font-medium text-[#6B7280]">{ui.mobilityLogTitle}</p>
+        <article className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
+          <div className="mb-3 flex items-start justify-between gap-3">
+            <p className="text-xs font-medium text-[#6B7280]">{ui.mobilityLogTitle}</p>
+            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-50 text-violet-700">
+              <Dumbbell className="h-4 w-4" aria-hidden="true" />
+            </span>
+          </div>
           <p className="mt-2 font-heading text-2xl font-semibold tabular-nums text-[#111827]">
             {hydrated ? mobilityLogs.length : 0}
           </p>
           <p className="mt-1 text-xs text-[#6B7280]">
             {mobilityLogs[0]?.note ? mobilityLogs[0].note.slice(0, 46) : ui.emptyMobility}
           </p>
-        </div>
+        </article>
       </section>
 
-      <section className="surface-section">
-        <RecoveryCharts
-          sessions={hydrated ? sessions : []}
-          painLogs={hydrated ? painLogs : []}
-          isSample={isSampleView}
-        />
-      </section>
+      <RecoveryCharts
+        sessions={hydrated ? sessions : []}
+        painLogs={hydrated ? painLogs : []}
+        isSample={isSampleView}
+      />
 
       {/* Exercise, subjective pain, and everyday mobility logging forms */}
       <section className="surface-section grid gap-x-6 gap-y-8 lg:grid-cols-3">
