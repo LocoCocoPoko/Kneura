@@ -91,7 +91,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`min-w-0 whitespace-normal break-words text-center leading-tight px-1 2xl:px-2.5 py-1.5 rounded-lg text-[11px] 2xl:text-[13px] font-medium transition-colors ${
+                  className={`whitespace-nowrap px-2 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                     active
                       ? "bg-[#EAF4F5] text-[#0F5C63]"
                       : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
