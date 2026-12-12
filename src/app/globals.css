@@ -17,7 +17,7 @@
 }
 
 :root {
-  --kneura-canvas: #ffffff;
+  --kneura-canvas: #dce7f8;
   --kneura-surface: #f9fafb;
   --kneura-surface-strong: #f3f4f6;
   --kneura-ink: #111827;
@@ -144,6 +144,65 @@ button:not(:disabled), a, summary {
 
 .kneura-main :where(p, li) {
   overflow-wrap: anywhere;
+}
+
+.home-shell {
+  position: relative;
+  isolation: isolate;
+}
+
+.home-shell::before {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 320px;
+  background: #0a56c2;
+  content: "";
+}
+
+.home-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(180deg, #0a56c2 0%, #2b7de9 55%, #7fb3f5 100%);
+}
+
+.home-hero::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(ellipse at 55% 45%, rgb(165 243 252 / 20%), transparent 54%);
+  content: "";
+}
+
+.home-hero::after {
+  position: absolute;
+  z-index: -1;
+  right: -10%;
+  bottom: -105px;
+  left: -10%;
+  height: 210px;
+  background: radial-gradient(ellipse at 60% 90%, #ffcc80 0%, rgb(255 207 148 / 65%) 30%, transparent 70%);
+  content: "";
+}
+
+.home-hero :where(a, button):focus-visible,
+.home-glass-nav :where(a, button):focus-visible {
+  outline-color: #a5f3fc;
+}
+
+.home-elevated-card {
+  border: 1px solid rgb(191 219 254 / 70%);
+  border-radius: 18px;
+  background: rgb(255 255 255 / 95%);
+  box-shadow: 0 4px 16px rgb(26 70 132 / 4%);
+  backdrop-filter: blur(4px);
+}
+
+.home-elevated-card:hover {
+  border-color: #93c5fd;
 }
 
 @media (prefers-reduced-motion: reduce) {
