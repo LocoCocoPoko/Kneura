@@ -51,9 +51,29 @@ describe("KneuraStore — persistence, corruption recovery & isolation", () => {
           exerciseSlug: "sit-to-stand",
           exerciseName: "Sit-to-Stand",
           completedAt: "2026-12-12T08:00:00.000Z",
+          completed: true,
           durationMinutes: 10,
+          repetitions: 10,
           comfort: "comfortable",
           clinicianPlanNote: "Real user session",
+          isSample: false,
+        },
+      ],
+      realPainLogs: [
+        {
+          id: "real-pain-1",
+          recordedAt: "2026-12-12T09:00:00.000Z",
+          score: 3,
+          notes: "Real subjective note",
+          isSample: false,
+        },
+      ],
+      realMobilityLogs: [
+        {
+          id: "real-mob-1",
+          recordedAt: "2026-12-12T09:05:00.000Z",
+          note: "Walked 10 minutes",
+          observations: "",
           isSample: false,
         },
       ],
@@ -67,6 +87,11 @@ describe("KneuraStore — persistence, corruption recovery & isolation", () => {
     // Real data and urgent lock must remain completely intact
     expect(afterDemoReset.realSessions).toHaveLength(1);
     expect(afterDemoReset.realSessions[0].id).toBe("real-1");
+    expect(afterDemoReset.realPainLogs).toHaveLength(1);
+    expect(afterDemoReset.realMobilityLogs).toHaveLength(1);
+    expect(afterDemoReset.demoPainLogs.length).toBeGreaterThan(0);
+    expect(afterDemoReset.demoMobilityLogs.length).toBeGreaterThan(0);
+    expect(afterDemoReset.demoPainLogs.every((p) => p.isSample)).toBe(true);
     expect(afterDemoReset.realSafety.status).toBe("URGENT_MEDICAL_ASSESSMENT");
     expect(afterDemoReset.demoSessions.every((s) => s.isSample)).toBe(true);
 

@@ -30,6 +30,7 @@ import {
 import type { SessionComfortRating } from "@/lib/storage/types";
 import { ClinicalCallout } from "@/components/ui/ClinicalCallout";
 import { SafetyStatusBadge } from "./SafetyStatusBadge";
+import { VoiceGuidancePanel } from "@/components/accessibility/VoiceGuidancePanel";
 
 export function SafetyScreenFlow({
   initialExerciseSlug = "sit-to-stand",
@@ -38,12 +39,20 @@ export function SafetyScreenFlow({
 }) {
   const {
     state,
+    locale,
     hydrated,
     submitRealSafetyScreen,
     acknowledgeRealPause,
     confirmRealClinicianContact,
     logExerciseSession,
   } = useKneura();
+  const s = locale.safety;
+  const safetyVoiceItems = [
+    s.pageSubtitle,
+    s.urgentSectionSubtitle,
+    s.pauseSectionSubtitle,
+    s.precautionaryNotice,
+  ];
 
   // Form selections for a real safety screen
   const [selectedUrgent, setSelectedUrgent] = useState<string[]>([]);
@@ -145,6 +154,9 @@ export function SafetyScreenFlow({
         )}
       </div>
 
+      {/* Bilingual Voice & Read-Along Safety Instructions */}
+      <VoiceGuidancePanel title={s.voiceTitle} items={safetyVoiceItems} compact />
+
       {/* OUTCOME 3: URGENT MEDICAL ASSESSMENT — Strict non-bypassable lock */}
       {safety.status === "URGENT_MEDICAL_ASSESSMENT" && (
         <section
@@ -157,10 +169,10 @@ export function SafetyScreenFlow({
             </div>
             <div className="space-y-1.5">
               <span className="inline-block rounded-md bg-red-100 border border-red-300 px-2.5 py-0.5 font-mono text-xs font-bold uppercase tracking-wider text-red-900">
-                Outcome: URGENT MEDICAL ASSESSMENT
+                {s.urgentHeading}
               </span>
               <h2 className="font-heading text-2xl font-bold text-red-950">
-                {URGENT_MESSAGE}
+                {locale.code === "ml-IN" ? s.urgentMessage : URGENT_MESSAGE}
               </h2>
               <p className="text-sm text-red-900 leading-relaxed">
                 Exercise sessions are immediately blocked for this user session. Because one or more urgent warning signs were reported, KNEURA does not provide an exercise override.
@@ -218,10 +230,10 @@ export function SafetyScreenFlow({
             </div>
             <div className="space-y-1.5">
               <span className="inline-block rounded-md bg-amber-100 border border-amber-300 px-2.5 py-0.5 font-mono text-xs font-bold uppercase tracking-wider text-amber-900">
-                Outcome: PAUSE
+                {s.pauseHeading}
               </span>
               <h2 className="font-heading text-2xl font-bold text-amber-950">
-                {PAUSE_MESSAGE}
+                {locale.code === "ml-IN" ? s.pauseMessage : PAUSE_MESSAGE}
               </h2>
               <p className="text-sm text-amber-900 leading-relaxed">
                 Exercise access is paused. Before starting your next session, acknowledge this warning and confirm that you have contacted your treating physiotherapist or clinician.
@@ -343,10 +355,10 @@ export function SafetyScreenFlow({
             </div>
             <div className="space-y-1.5">
               <span className="inline-block rounded-md bg-emerald-100 border border-emerald-300 px-2.5 py-0.5 font-mono text-xs font-bold uppercase tracking-wider text-emerald-900">
-                Outcome: CONTINUE
+                {s.continueHeading}
               </span>
               <h2 className="font-heading text-xl sm:text-2xl font-bold text-emerald-950">
-                {CONTINUE_MESSAGE}
+                {locale.code === "ml-IN" ? s.continueMessage : CONTINUE_MESSAGE}
               </h2>
             </div>
           </div>
@@ -498,16 +510,16 @@ export function SafetyScreenFlow({
             <div className="flex items-center gap-2 text-[#0F5C63]">
               <ShieldCheck className="h-5 w-5" />
               <span className="text-xs font-semibold uppercase tracking-wider">
-                Pre-Session Safety Check
+                {s.pageTitle}
               </span>
             </div>
             <h2 className="font-heading text-xl font-bold text-slate-900">
               {safety.status === "CONTINUE"
                 ? "Report Any New Symptoms Before Continuing"
-                : "Check for Warning Signs Before Exercising"}
+                : s.pageTitle}
             </h2>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Select any warning signs or symptoms you are experiencing right now. Leave all items unchecked only if none apply today.
+              {s.pageSubtitle}
             </p>
           </div>
 
@@ -515,14 +527,15 @@ export function SafetyScreenFlow({
           <fieldset className="space-y-3">
             <legend className="flex items-center gap-2 text-sm font-bold text-red-900">
               <AlertTriangle className="h-4 w-4 text-red-700" />
-              <span>Category A — Urgent Medical Warning Signs (Highest Priority)</span>
+              <span>{s.urgentSectionTitle}</span>
             </legend>
             <p className="text-xs text-slate-600">
-              Selecting any item in this section immediately prevents exercise and instructs urgent medical assessment.
+              {s.urgentSectionSubtitle}
             </p>
             <div className="grid gap-2.5 sm:grid-cols-2">
               {URGENT_WARNING_SIGNS.map((sign) => {
                 const checked = selectedUrgent.includes(sign.id);
+                const localized = s.urgentItems[sign.id];
                 return (
                   <label
                     key={sign.id}
@@ -542,10 +555,10 @@ export function SafetyScreenFlow({
                     />
                     <span className="text-sm">
                       <span className="block font-semibold text-slate-900">
-                        {sign.label}
+                        {localized?.label ?? sign.label}
                       </span>
                       <span className="block text-xs text-slate-600 mt-0.5">
-                        {sign.detail}
+                        {localized?.detail ?? sign.detail}
                       </span>
                     </span>
                   </label>
@@ -558,14 +571,15 @@ export function SafetyScreenFlow({
           <fieldset className="space-y-3 pt-2 border-t border-slate-100">
             <legend className="flex items-center gap-2 text-sm font-bold text-amber-900">
               <AlertCircle className="h-4 w-4 text-amber-700" />
-              <span>Category B — Symptoms Warranting a Pause &amp; Clinician Contact</span>
+              <span>{s.pauseSectionTitle}</span>
             </legend>
             <p className="text-xs text-slate-600">
-              If no urgent warning signs are present, selecting any symptom below pauses exercise until you contact your physiotherapist.
+              {s.pauseSectionSubtitle}
             </p>
             <div className="space-y-2.5">
               {PAUSE_SYMPTOMS.map((symptom) => {
                 const checked = selectedPause.includes(symptom.id);
+                const localized = s.pauseItems[symptom.id];
                 return (
                   <label
                     key={symptom.id}
@@ -585,10 +599,10 @@ export function SafetyScreenFlow({
                     />
                     <span className="text-sm">
                       <span className="block font-semibold text-slate-900">
-                        {symptom.label}
+                        {localized?.label ?? symptom.label}
                       </span>
                       <span className="block text-xs text-slate-600 mt-0.5">
-                        {symptom.detail}
+                        {localized?.detail ?? symptom.detail}
                       </span>
                     </span>
                   </label>
@@ -606,7 +620,7 @@ export function SafetyScreenFlow({
               type="submit"
               className="inline-flex items-center gap-2 rounded-lg bg-[#0F5C63] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0B474D] cursor-pointer"
             >
-              Complete Safety Screening
+              {s.evaluateButton}
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>
@@ -615,7 +629,7 @@ export function SafetyScreenFlow({
 
       {/* Precautionary Interface Disclaimer */}
       <ClinicalCallout tone="neutral" title="Precautionary Interface — Not Medical Triage">
-        {PRECAUTIONARY_NOTICE}
+        {locale.code === "ml-IN" ? s.precautionaryNotice : PRECAUTIONARY_NOTICE}
       </ClinicalCallout>
 
       {/* Isolated Quick Demo Mode Safety Sandbox — Clearly Labelled, Never Overrides Real Session */}

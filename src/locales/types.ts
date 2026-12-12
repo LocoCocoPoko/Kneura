@@ -1,0 +1,238 @@
+export type ActiveLocaleCode = "en-IN" | "ml-IN";
+
+export interface ExerciseLocaleEntry {
+  name: string;
+  shortPurpose: string;
+  setupNotes: string;
+  generalContext: string;
+  rehabDistinction: string;
+  steps: string[];
+  commonMistakes: Array<{ mistake: string; cue: string }>;
+  safetyReminders: string[];
+}
+
+export interface InjuryLocaleEntry {
+  title: string;
+  tagline: string;
+  overview: string;
+  anatomyExplanation: string;
+  commonlyReportedSymptoms: string[];
+  whyAssessmentMatters: string;
+}
+
+export interface LocaleDictionary {
+  code: ActiveLocaleCode;
+  nativeName: string;
+  shortLabel: string;
+  translationDisclaimer: string;
+  nav: {
+    dashboard: string;
+    prevention: string;
+    movementAnalysis: string;
+    injuryEducation: string;
+    exercises: string;
+    recovery: string;
+    accessibility: string;
+    safetyGate: string;
+    urgentNotice: string;
+    demo: string;
+    resetDemoData: string;
+    demoDataReset: string;
+    quickDemoBadge: string;
+    isolatedSampleActive: string;
+    urgentBannerText: string;
+    urgentBannerDemoNote: string;
+    viewWarningDetails: string;
+  };
+  dashboard: {
+    badge: string;
+    tagline: string;
+    intro: string;
+    ctaSafety: string;
+    ctaInjuries: string;
+    ctaExercises: string;
+    safetyStatusLabel: string;
+    loggedSessionsLabel: string;
+    sampleDemoBadge: string;
+    sessionsSingular: string;
+    sessionsPlural: string;
+    latestPrefix: string;
+    emptySessionsHint: string;
+    fourPillarsHeading: string;
+    fourPillarsSub: string;
+    phaseTag: string;
+    injuryGuidesKicker: string;
+    injuryGuidesTitle: string;
+    viewAllGuides: string;
+    exerciseLibraryKicker: string;
+    exerciseLibraryTitle: string;
+    viewAllExercises: string;
+    cvBadge: string;
+    pillars: Record<
+      "prevention" | "movement-analysis" | "recovery" | "accessibility",
+      {
+        title: string;
+        subtitle: string;
+        description: string;
+        highlights: string[];
+        ctaLabel: string;
+      }
+    >;
+  };
+  safety: {
+    pageTitle: string;
+    pageSubtitle: string;
+    precautionaryNotice: string;
+    urgentSectionTitle: string;
+    urgentSectionSubtitle: string;
+    pauseSectionTitle: string;
+    pauseSectionSubtitle: string;
+    evaluateButton: string;
+    urgentHeading: string;
+    urgentMessage: string;
+    pauseHeading: string;
+    pauseMessage: string;
+    continueHeading: string;
+    continueMessage: string;
+    acknowledgePauseButton: string;
+    confirmClinicianButton: string;
+    urgentItems: Record<string, { label: string; detail: string }>;
+    pauseItems: Record<string, { label: string; detail: string }>;
+    voiceTitle: string;
+  };
+  movement: {
+    pillarBadge: string;
+    pageTitle: string;
+    pageSubtitle: string;
+    noticeTitle: string;
+    noticeBody: string;
+    positioningInstruction: string;
+    liveCameraMode: string;
+    sampleVideoMode: string;
+    startSession: string;
+    resumeSession: string;
+    pauseSession: string;
+    stopSession: string;
+    resetSession: string;
+    replaySample: string;
+    loadLocalVideo: string;
+    repetitionsLabel: string;
+    durationLabel: string;
+    stateLabel: string;
+    jointAnglesLabel: string;
+    feedbackLabel: string;
+    saveToRecoveryButton: string;
+    savedToRecoveryButton: string;
+    localPrivacyNotice: string;
+  };
+  exercisesUi: {
+    backToLibrary: string;
+    educationalBadge: string;
+    disclaimerTitle: string;
+    disclaimerBody: string;
+    demonstrationHeading: string;
+    distinctionHeading: string;
+    noPrescriptionNote: string;
+    stepsHeading: string;
+    mistakesHeading: string;
+    safetyRemindersHeading: string;
+    cuePrefix: string;
+    readyHeadingPrefix: string;
+    proceedSafetyGate: string;
+    notSuitableAllNote: string;
+    voiceSectionTitle: string;
+  };
+  injuriesUi: {
+    backToInjuries: string;
+    educationalBadge: string;
+    overviewCalloutTitle: string;
+    overviewCalloutBody: string;
+    whatItMeansHeading: string;
+    anatomyHeading: string;
+    symptomsHeading: string;
+    symptomsNote: string;
+    whyAssessmentHeading: string;
+    pathwaysHeading: string;
+    voiceSectionTitle: string;
+    goToRecovery: string;
+  };
+  recovery: {
+    pillarBadge: string;
+    pageTitle: string;
+    pageSubtitle: string;
+    personalDataTab: string;
+    sampleDataTab: string;
+    sampleBannerTitle: string;
+    sampleBannerBody: string;
+    resetSampleButton: string;
+    savedToast: string;
+    adherenceCardTitle: string;
+    completedSessionsLabel: string;
+    totalDurationLabel: string;
+    latestPainLabel: string;
+    chartSessionsTitle: string;
+    chartPainTitle: string;
+    noMedicalScoreNotice: string;
+    logExerciseTitle: string;
+    exerciseFieldLabel: string;
+    statusFieldLabel: string;
+    completedOption: string;
+    notCompletedOption: string;
+    durationFieldLabel: string;
+    repsFieldLabel: string;
+    notesFieldLabel: string;
+    saveExerciseButton: string;
+    exerciseHistoryTitle: string;
+    emptySessions: string;
+    painLogTitle: string;
+    painDisclaimer: string;
+    painScoreLabel: string;
+    savePainButton: string;
+    emptyPain: string;
+    mobilityLogTitle: string;
+    mobilityDisclaimer: string;
+    mobilityNoteLabel: string;
+    mobilityPlaceholder: string;
+    mobilityObservationsLabel: string;
+    saveMobilityButton: string;
+    emptyMobility: string;
+  };
+  accessibility: {
+    pillarBadge: string;
+    pageTitle: string;
+    pageSubtitle: string;
+    languageCardTitle: string;
+    languageCardDesc: string;
+    activeStatusLabel: string;
+    plannedStatusLabel: string;
+    readableTextTitle: string;
+    readableTextDesc: string;
+    largeTextToggleLabel: string;
+    voiceDemoTitle: string;
+    glossaryHeading: string;
+    glossarySub: string;
+    glossaryPlaceholder: string;
+    affordableHeading: string;
+  };
+  voice: {
+    heading: string;
+    play: string;
+    pause: string;
+    resume: string;
+    replay: string;
+    stop: string;
+    malayalamUnavailableNotice: string;
+    englishUnavailableNotice: string;
+    unsupportedNotice: string;
+    readAlongModeTitle: string;
+    readAlongHint: string;
+    previousPhrase: string;
+    nextPhrase: string;
+    restartReadAlong: string;
+    phraseCounterLabel: string;
+    voiceMatchedLabel: string;
+    fullTextVisibleLabel: string;
+  };
+  exercises: Record<"sit-to-stand" | "heel-raises" | "mini-squats", ExerciseLocaleEntry>;
+  injuries: Record<"patellar-dislocation" | "acl-injuries" | "meniscus-tears", InjuryLocaleEntry>;
+}

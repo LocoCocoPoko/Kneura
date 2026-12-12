@@ -17,9 +17,29 @@ export interface ExerciseSessionRecord {
   exerciseSlug: "sit-to-stand" | "heel-raises" | "mini-squats";
   exerciseName: string;
   completedAt: string;
+  completed: boolean;
   durationMinutes: number;
+  repetitions?: number;
   comfort: SessionComfortRating;
   clinicianPlanNote: string;
+  isSample: boolean;
+}
+
+export interface PainLogEntry {
+  id: string;
+  recordedAt: string;
+  /** Subjective self-reported 0-10 scale (not a clinical pain assessment) */
+  score: number;
+  notes: string;
+  isSample: boolean;
+}
+
+export interface MobilityLogEntry {
+  id: string;
+  recordedAt: string;
+  /** Everyday user-entered mobility note (not objectively measured clinical ROM) */
+  note: string;
+  observations: string;
   isSample: boolean;
 }
 
@@ -32,8 +52,16 @@ export interface KneuraPersistedState {
   realSafety: SafetyState;
   /** Real user exercise session records — kept strictly isolated from demo data */
   realSessions: ExerciseSessionRecord[];
-  /** Clearly labelled sample sessions shown only when Quick Demo Mode is enabled */
+  /** Clearly labelled sample sessions shown in Demo / Sample Recovery view */
   demoSessions: ExerciseSessionRecord[];
+  /** Real user self-reported pain logs */
+  realPainLogs: PainLogEntry[];
+  /** Isolated sample pain logs */
+  demoPainLogs: PainLogEntry[];
+  /** Real user everyday mobility notes */
+  realMobilityLogs: MobilityLogEntry[];
+  /** Isolated sample mobility notes */
+  demoMobilityLogs: MobilityLogEntry[];
 }
 
 /**

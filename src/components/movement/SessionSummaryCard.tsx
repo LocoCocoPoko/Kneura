@@ -2,6 +2,8 @@
 
 import React from "react";
 import { CheckCircle2, Clock, Info, Layers, RotateCcw } from "lucide-react";
+import Link from "next/link";
+import { useKneura } from "@/context/KneuraProvider";
 import type { MovementSessionSummary, SitToStandState } from "@/lib/pose/types";
 
 const STATE_LABELS: Record<SitToStandState, string> = {
@@ -38,6 +40,7 @@ export function SessionSummaryCard({
   onLogToRecovery,
   onDismissAndReset,
 }: SessionSummaryCardProps) {
+  const { locale } = useKneura();
   const statesOrder: SitToStandState[] = [
     "WAITING_FOR_SEATED",
     "SEATED",
@@ -177,19 +180,34 @@ export function SessionSummaryCard({
       </div>
 
       {/* Optional Recovery log action for live camera sessions when Safety Gate is CONTINUE */}
-      {summary.mode === "live-camera" && canLogToRecovery && (
+      {(summary.mode === "sample-video" || canLogToRecovery) && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3">
           <p className="text-xs text-emerald-900">
-            Your pre-session safety screening is active (<strong>CONTINUE</strong>). You can save this completed session to your local Recovery log.
+            {summary.mode === "sample-video"
+              ? "Sample Video Demo session: saving adds this entry to your isolated Sample Recovery Data without affecting personal records."
+              : "Your pre-session safety screening is active (CONTINUE). Save this completed session with its detected repetition count to your Recovery Log."}
           </p>
-          <button
-            type="button"
-            disabled={loggedToRecovery}
-            onClick={onLogToRecovery}
-            className="rounded-lg bg-[#0F5C63] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0B474D] disabled:opacity-60 cursor-pointer"
-          >
-            {loggedToRecovery ? "Logged to Recovery" : "Log to Recovery History"}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              data-testid="save-session-recovery-btn"
+              disabled={loggedToRecovery}
+              onClick={onLogToRecovery}
+              className="rounded-lg bg-[#0F5C63] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0B474D] disabled:opacity-60 cursor-pointer"
+            >
+              {loggedToRecovery
+                ? locale.movement.savedToRecoveryButton
+                : locale.movement.saveToRecoveryButton}
+            </button>
+            {loggedToRecovery && (
+              <Link
+                href="/recovery"
+                className="rounded-lg border border-emerald-300 bg-white px-3 py-2 text-xs font-semibold text-emerald-900 hover:bg-emerald-50"
+              >
+                {locale.nav.recovery} →
+              </Link>
+            )}
+          </div>
         </div>
       )}
 

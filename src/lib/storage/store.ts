@@ -1,11 +1,17 @@
 import { createInitialSafetyState, type SafetyState, type SafetyStatus } from "@/lib/safety";
-import { createDemoSeedSessions } from "@/data/demo-seed";
+import {
+  createDemoSeedMobilityLogs,
+  createDemoSeedPainLogs,
+  createDemoSeedSessions,
+} from "@/data/demo-seed";
 import { LocalStorageAdapter } from "./adapters";
 import {
   STORAGE_KEY,
   STORAGE_VERSION,
   type ExerciseSessionRecord,
   type KneuraPersistedState,
+  type MobilityLogEntry,
+  type PainLogEntry,
   type SessionComfortRating,
   type StorageAdapter,
   type SupportedLanguageCode,
@@ -40,6 +46,10 @@ export function createDefaultState(): KneuraPersistedState {
     realSafety: createInitialSafetyState(),
     realSessions: [],
     demoSessions: createDemoSeedSessions(),
+    realPainLogs: [],
+    demoPainLogs: createDemoSeedPainLogs(),
+    realMobilityLogs: [],
+    demoMobilityLogs: createDemoSeedMobilityLogs(),
   };
 }
 
@@ -125,17 +135,79 @@ function sanitizeSessions(
         ? (item.comfort as SessionComfortRating)
         : "comfortable";
 
+    const repetitions =
+      typeof item.repetitions === "number" &&
+      Number.isFinite(item.repetitions) &&
+      item.repetitions >= 0 &&
+      item.repetitions <= 500
+        ? Math.round(item.repetitions)
+        : undefined;
+
     results.push({
       id: item.id,
       exerciseSlug: item.exerciseSlug as ExerciseSessionRecord["exerciseSlug"],
       exerciseName: item.exerciseName,
       completedAt: item.completedAt,
+      completed: typeof item.completed === "boolean" ? item.completed : true,
       durationMinutes: duration,
+      repetitions,
       comfort,
       clinicianPlanNote:
         typeof item.clinicianPlanNote === "string"
           ? item.clinicianPlanNote.slice(0, 300)
           : "",
+      isSample: forceSampleFlag,
+    });
+  }
+  return results;
+}
+
+function sanitizePainLogs(value: unknown, forceSampleFlag: boolean): PainLogEntry[] {
+  if (!Array.isArray(value)) return [];
+  const results: PainLogEntry[] = [];
+  for (const item of value) {
+    if (!isRecord(item)) continue;
+    if (
+      typeof item.id !== "string" ||
+      typeof item.recordedAt !== "string" ||
+      typeof item.score !== "number" ||
+      !Number.isFinite(item.score)
+    ) {
+      continue;
+    }
+    results.push({
+      id: item.id,
+      recordedAt: item.recordedAt,
+      score: Math.max(0, Math.min(10, Math.round(item.score))),
+      notes: typeof item.notes === "string" ? item.notes.slice(0, 300) : "",
+      isSample: forceSampleFlag,
+    });
+  }
+  return results;
+}
+
+function sanitizeMobilityLogs(
+  value: unknown,
+  forceSampleFlag: boolean
+): MobilityLogEntry[] {
+  if (!Array.isArray(value)) return [];
+  const results: MobilityLogEntry[] = [];
+  for (const item of value) {
+    if (!isRecord(item)) continue;
+    if (
+      typeof item.id !== "string" ||
+      typeof item.recordedAt !== "string" ||
+      typeof item.note !== "string" ||
+      !item.note.trim()
+    ) {
+      continue;
+    }
+    results.push({
+      id: item.id,
+      recordedAt: item.recordedAt,
+      note: item.note.slice(0, 240),
+      observations:
+        typeof item.observations === "string" ? item.observations.slice(0, 300) : "",
       isSample: forceSampleFlag,
     });
   }
@@ -160,6 +232,16 @@ export function parseAndValidateState(raw: string | null): {
         ? sanitizeSessions(parsed.demoSessions, true)
         : createDemoSeedSessions();
 
+    const demoPainLogs =
+      Array.isArray(parsed.demoPainLogs) && parsed.demoPainLogs.length > 0
+        ? sanitizePainLogs(parsed.demoPainLogs, true)
+        : createDemoSeedPainLogs();
+
+    const demoMobilityLogs =
+      Array.isArray(parsed.demoMobilityLogs) && parsed.demoMobilityLogs.length > 0
+        ? sanitizeMobilityLogs(parsed.demoMobilityLogs, true)
+        : createDemoSeedMobilityLogs();
+
     return {
       recoveredFromCorruption: false,
       state: {
@@ -173,6 +255,10 @@ export function parseAndValidateState(raw: string | null): {
         realSafety: sanitizeSafetyState(parsed.realSafety),
         realSessions: sanitizeSessions(parsed.realSessions, false),
         demoSessions,
+        realPainLogs: sanitizePainLogs(parsed.realPainLogs, false),
+        demoPainLogs,
+        realMobilityLogs: sanitizeMobilityLogs(parsed.realMobilityLogs, false),
+        demoMobilityLogs,
       },
     };
   } catch {
@@ -227,13 +313,11 @@ export function createKneuraStore(
     return update((current) => ({
       ...current,
       demoSessions: createDemoSeedSessions(),
+      demoPainLogs: createDemoSeedPainLogs(),
+      demoMobilityLogs: createDemoSeedMobilityLogs(),
     }));
   }
 
-  /**
-   * Resets non-safety user preferences and real logs if requested, while preserving
-   * an active real-session URGENT safety lock so urgent restrictions cannot be bypassed.
-   */
   function resetAllPreservingUrgentLock(): KneuraPersistedState {
     const current = read();
     const fresh = createDefaultState();

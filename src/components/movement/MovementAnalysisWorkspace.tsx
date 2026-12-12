@@ -73,7 +73,7 @@ function formatClock(ms: number): string {
 }
 
 export function MovementAnalysisWorkspace() {
-  const { state: kneuraState, logExerciseSession } = useKneura();
+  const { state: kneuraState, locale, logExerciseSession } = useKneura();
   const realSafetyStatus = kneuraState.realSafety.status;
   const urgentLocked = realSafetyStatus === "URGENT_MEDICAL_ASSESSMENT";
   const canLogRealSession = realSafetyStatus === "CONTINUE";
@@ -834,14 +834,21 @@ export function MovementAnalysisWorkspace() {
   }, [stopCameraTracks, stopFrameLoop]);
 
   const handleLogToRecovery = useCallback(() => {
-    if (!summary || !canLogRealSession || loggedToRecovery) return;
+    if (!summary || loggedToRecovery) return;
+    const isSample = summary.mode === "sample-video";
+    if (!isSample && !canLogRealSession) return;
     const mins = Math.max(1, Math.round(summary.durationMs / 60000));
     const result = logExerciseSession({
       exerciseSlug: "sit-to-stand",
-      exerciseName: "Sit-to-Stand (Camera Analysis)",
+      exerciseName: isSample
+        ? "Sit-to-Stand (Sample Video Demo)"
+        : "Sit-to-Stand (Camera Analysis)",
+      completed: true,
       durationMinutes: mins,
+      repetitions: summary.totalRepetitions,
       comfort: "comfortable",
       clinicianPlanNote: `Browser MediaPipe session: ${summary.totalRepetitions} detected repetitions, ${summary.reliableFrames} reliable frames.`,
+      targetSample: isSample,
     });
     if (result.ok) {
       setLoggedToRecovery(true);
@@ -856,8 +863,8 @@ export function MovementAnalysisWorkspace() {
   return (
     <div className="space-y-6">
       {/* Prominent Experimental & Educational Notice (verbatim) */}
-      <ClinicalCallout tone="caution" title="Experimental & Educational Movement Notice">
-        Movement feedback is experimental and educational. It does not diagnose injuries, assess ligament stability or replace professional supervision. Only perform exercises that have been approved for you.
+      <ClinicalCallout tone="caution" title={locale.movement.noticeTitle}>
+        {locale.movement.noticeBody}
       </ClinicalCallout>
 
       {/* Safety Gate Status Bar */}
@@ -897,7 +904,7 @@ export function MovementAnalysisWorkspace() {
               }`}
             >
               <Camera className="h-4 w-4" />
-              <span>LIVE CAMERA MODE</span>
+              <span>{locale.movement.liveCameraMode}</span>
             </button>
             <button
               type="button"
@@ -911,7 +918,7 @@ export function MovementAnalysisWorkspace() {
               }`}
             >
               <Film className="h-4 w-4" />
-              <span>SAMPLE VIDEO DEMO MODE</span>
+              <span>{locale.movement.sampleVideoMode}</span>
             </button>
           </div>
 
@@ -933,7 +940,7 @@ export function MovementAnalysisWorkspace() {
 
         {/* Positioning Instruction (verbatim) */}
         <div className="rounded-xl border border-[#BDDDE0] bg-[#EAF4F5]/70 px-4 py-3 text-sm text-[#0F5C63] font-medium">
-          Position your camera side-on. Ensure your entire body, including your hip, knee and ankle, is visible.
+          {locale.movement.positioningInstruction}
         </div>
 
         {/* Sample Video Controls (Local File Picker + Bundled Asset indicator) */}

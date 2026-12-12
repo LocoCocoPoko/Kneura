@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   AlertTriangle,
+  Globe,
   Menu,
   Presentation,
   RotateCcw,
@@ -13,27 +14,6 @@ import {
 } from "lucide-react";
 import { useKneura } from "@/context/KneuraProvider";
 import { BrandMark } from "./BrandMark";
-
-const PRIMARY_NAV = [
-  { href: "/", label: "Dashboard" },
-  { href: "/prevention", label: "Prevention" },
-  { href: "/movement-analysis", label: "Movement Analysis" },
-  { href: "/injuries", label: "Injury Education" },
-  { href: "/exercises", label: "Exercises" },
-  { href: "/recovery", label: "Recovery" },
-  { href: "/accessibility", label: "Accessibility" },
-] as const;
-
-const DEMO_JUMP_LINKS = [
-  { href: "/", label: "Dashboard" },
-  { href: "/prevention", label: "Prevention" },
-  { href: "/injuries", label: "Injury Education" },
-  { href: "/exercises", label: "Exercise Library" },
-  { href: "/movement-analysis", label: "Movement Analysis" },
-  { href: "/recovery", label: "Recovery" },
-  { href: "/accessibility", label: "Accessibility" },
-  { href: "/safety-screen", label: "Safety Screen" },
-] as const;
 
 function isRouteActive(pathname: string | null, href: string): boolean {
   if (!pathname) return false;
@@ -44,10 +24,38 @@ function isRouteActive(pathname: string | null, href: string): boolean {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { state, hydrated, recoveredFromCorruption, toggleDemoMode, resetDemoData } =
-    useKneura();
+  const {
+    state,
+    locale,
+    hydrated,
+    recoveredFromCorruption,
+    toggleDemoMode,
+    resetDemoData,
+    setLanguagePreference,
+  } = useKneura();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [resetFeedback, setResetFeedback] = useState(false);
+
+  const primaryNav = [
+    { href: "/", label: locale.nav.dashboard },
+    { href: "/prevention", label: locale.nav.prevention },
+    { href: "/movement-analysis", label: locale.nav.movementAnalysis },
+    { href: "/injuries", label: locale.nav.injuryEducation },
+    { href: "/exercises", label: locale.nav.exercises },
+    { href: "/recovery", label: locale.nav.recovery },
+    { href: "/accessibility", label: locale.nav.accessibility },
+  ] as const;
+
+  const demoJumpLinks = [
+    { href: "/", label: locale.nav.dashboard },
+    { href: "/prevention", label: locale.nav.prevention },
+    { href: "/injuries", label: locale.nav.injuryEducation },
+    { href: "/exercises", label: locale.nav.exercises },
+    { href: "/movement-analysis", label: locale.nav.movementAnalysis },
+    { href: "/recovery", label: locale.nav.recovery },
+    { href: "/accessibility", label: locale.nav.accessibility },
+    { href: "/safety-screen", label: locale.nav.safetyGate },
+  ] as const;
 
   const handleResetDemo = () => {
     resetDemoData();
@@ -57,15 +65,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const hasRealUrgentLock =
     hydrated && state.realSafety.status === "URGENT_MEDICAL_ASSESSMENT";
+  const isMalayalam = state.preferences.language === "ml";
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F7F9FA] text-slate-900">
       {/* Top Clinical Header */}
       <header className="sticky top-0 z-40 border-b border-slate-200/90 bg-white/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 h-16">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 sm:px-6 h-16">
           <Link
             href="/"
-            className="focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C63] rounded-lg"
+            className="focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C63] rounded-lg shrink-0"
             onClick={() => setMobileOpen(false)}
           >
             <BrandMark />
@@ -74,15 +83,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {/* Desktop Navigation */}
           <nav
             aria-label="Primary navigation"
-            className="hidden lg:flex items-center gap-0.5 xl:gap-1"
+            className="hidden xl:flex items-center gap-0.5 min-w-0 overflow-x-auto"
           >
-            {PRIMARY_NAV.map((item) => {
+            {primaryNav.map((item) => {
               const active = isRouteActive(pathname, item.href);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`whitespace-nowrap px-2.5 xl:px-3 py-1.5 rounded-lg text-[13px] xl:text-[13.5px] font-medium transition-colors ${
+                  className={`whitespace-nowrap px-1.5 2xl:px-2.5 py-1.5 rounded-lg text-[11.5px] 2xl:text-[13px] font-medium transition-colors ${
                     active
                       ? "bg-[#EAF4F5] text-[#0F5C63]"
                       : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
@@ -94,11 +103,45 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             })}
           </nav>
 
-          {/* Right Controls: Safety Screen shortcut + subtle Quick Demo Mode toggle */}
-          <div className="flex items-center gap-2 shrink-0">
+          {/* Right Controls: Language Toggle (EN/ML) + Safety Gate + Demo toggle */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* Global English / Malayalam Language Toggle */}
+            <div
+              role="group"
+              aria-label="Language selection"
+              className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5"
+            >
+              <button
+                type="button"
+                data-testid="lang-toggle-en"
+                aria-pressed={!isMalayalam}
+                onClick={() => setLanguagePreference("en")}
+                className={`rounded-md px-2 py-1 text-[11.5px] font-semibold transition-colors cursor-pointer ${
+                  !isMalayalam
+                    ? "bg-[#0F5C63] text-white"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                data-testid="lang-toggle-ml"
+                aria-pressed={isMalayalam}
+                onClick={() => setLanguagePreference("ml")}
+                className={`rounded-md px-2 py-1 text-[11.5px] font-semibold transition-colors cursor-pointer ${
+                  isMalayalam
+                    ? "bg-[#0F5C63] text-white"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                മലയാളം
+              </button>
+            </div>
+
             <Link
               href="/safety-screen"
-              className={`hidden sm:inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 xl:px-3 py-1.5 text-[12.5px] xl:text-[13px] font-medium transition-colors ${
+              className={`hidden sm:inline-flex items-center gap-1 whitespace-nowrap rounded-lg border px-2 py-1.5 text-[11.5px] font-medium transition-colors ${
                 hasRealUrgentLock
                   ? "border-red-300 bg-red-50 text-red-800 hover:bg-red-100"
                   : isRouteActive(pathname, "/safety-screen")
@@ -111,7 +154,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               ) : (
                 <ShieldCheck className="h-3.5 w-3.5" />
               )}
-              <span>{hasRealUrgentLock ? "Urgent Notice" : "Safety Gate"}</span>
+              <span>
+                {hasRealUrgentLock ? locale.nav.urgentNotice : locale.nav.safetyGate}
+              </span>
             </Link>
 
             {/* Subtle Quick Demo Mode Toggle */}
@@ -121,7 +166,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               aria-checked={state.demoMode}
               aria-label="Toggle Quick Demo Mode"
               onClick={toggleDemoMode}
-              className={`inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-[12px] font-medium transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-1 text-[12px] font-medium transition-colors cursor-pointer ${
                 state.demoMode
                   ? "border-[#0F5C63]/40 bg-[#EAF4F5] text-[#0F5C63]"
                   : "border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:text-slate-800"
@@ -129,7 +174,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               title="Toggle Quick Demo Mode for rapid pitch navigation with isolated sample data"
             >
               <Presentation className="h-3.5 w-3.5" />
-              <span className="hidden xs:inline sm:inline">Demo</span>
+              <span className="hidden 2xl:inline">{locale.nav.demo}</span>
               <span
                 className={`relative inline-flex h-4 w-7 items-center rounded-full transition-colors ${
                   state.demoMode ? "bg-[#0F5C63]" : "bg-slate-300"
@@ -143,24 +188,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </span>
             </button>
 
-            {/* Mobile menu toggle */}
+            {/* Tablet/Mobile menu toggle */}
             <button
               type="button"
               aria-label={mobileOpen ? "Close menu" : "Open navigation menu"}
               aria-expanded={mobileOpen}
               onClick={() => setMobileOpen((open) => !open)}
-              className="lg:hidden inline-flex items-center justify-center rounded-lg border border-slate-200 p-2 text-slate-700 hover:bg-slate-100"
+              className="xl:hidden inline-flex items-center justify-center rounded-lg border border-slate-200 p-2 text-slate-700 hover:bg-slate-100"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>
         </div>
 
-        {/* Mobile Navigation Drawer */}
+        {/* Tablet/Mobile Navigation Drawer */}
         {mobileOpen && (
-          <div className="lg:hidden border-t border-slate-200 bg-white px-4 py-3">
-            <nav aria-label="Mobile navigation" className="grid grid-cols-2 gap-1.5">
-              {PRIMARY_NAV.map((item) => {
+          <div className="xl:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-2.5">
+            <nav aria-label="Mobile navigation" className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+              {primaryNav.map((item) => {
                 const active = isRouteActive(pathname, item.href);
                 return (
                   <Link
@@ -186,9 +231,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     : "bg-slate-100 text-slate-800"
                 }`}
               >
-                Safety Screening Gate
+                {locale.nav.safetyGate}
               </Link>
             </nav>
+            <div className="flex items-center gap-2 text-xs text-slate-500 pt-1 border-t border-slate-100">
+              <Globe className="h-3.5 w-3.5 text-[#0F5C63]" />
+              <span>{locale.nativeName}</span>
+            </div>
           </div>
         )}
       </header>
@@ -203,12 +252,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-2">
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="inline-flex items-center gap-1.5 rounded-md bg-[#0F5C63] px-2 py-0.5 text-[11px] font-semibold tracking-wide text-white uppercase">
-                Quick Demo Mode
+                {locale.nav.quickDemoBadge}
               </span>
               <span className="text-xs text-slate-600 mr-1">
-                Isolated sample data active:
+                {locale.nav.isolatedSampleActive}
               </span>
-              {DEMO_JUMP_LINKS.map((link) => {
+              {demoJumpLinks.map((link) => {
                 const active = isRouteActive(pathname, link.href);
                 return (
                   <Link
@@ -231,7 +280,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               className="inline-flex items-center gap-1.5 rounded-md border border-[#BDDDE0] bg-white px-2.5 py-1 text-xs font-medium text-[#0F5C63] hover:bg-[#EAF4F5] cursor-pointer"
             >
               <RotateCcw className="h-3 w-3" />
-              <span>{resetFeedback ? "Demo data reset" : "Reset Demo Data"}</span>
+              <span>
+                {resetFeedback ? locale.nav.demoDataReset : locale.nav.resetDemoData}
+              </span>
             </button>
           </div>
         </div>
@@ -247,17 +298,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="flex items-center gap-2 font-medium">
               <AlertTriangle className="h-4 w-4 shrink-0 text-red-700" />
               <span>
-                Real session safety lock active: Stop exercising and seek urgent medical assessment.
-                {state.demoMode
-                  ? " Quick Demo Mode does not override this restriction."
-                  : ""}
+                {locale.nav.urgentBannerText}
+                {state.demoMode ? locale.nav.urgentBannerDemoNote : ""}
               </span>
             </div>
             <Link
               href="/safety-screen"
               className="rounded-md border border-red-300 bg-white px-2.5 py-1 text-xs font-semibold text-red-800 hover:bg-red-100"
             >
-              View Warning Details
+              {locale.nav.viewWarningDetails}
             </Link>
           </div>
         </div>
@@ -285,27 +334,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               KNEURA — Knee Neural Understanding &amp; Rehabilitation Assistant
             </p>
             <p className="mt-1">
-              Educational and assistive knee-health platform designed to complement, not replace, qualified healthcare professionals.
+              {locale.dashboard.tagline} · {locale.translationDisclaimer}
             </p>
           </div>
           <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-slate-600">
             <Link href="/prevention" className="hover:text-[#0F5C63]">
-              Prevention
+              {locale.nav.prevention}
             </Link>
             <Link href="/movement-analysis" className="hover:text-[#0F5C63]">
-              Movement Analysis
+              {locale.nav.movementAnalysis}
             </Link>
             <Link href="/injuries" className="hover:text-[#0F5C63]">
-              Injury Education
+              {locale.nav.injuryEducation}
             </Link>
             <Link href="/exercises" className="hover:text-[#0F5C63]">
-              Exercise Library
+              {locale.nav.exercises}
             </Link>
             <Link href="/recovery" className="hover:text-[#0F5C63]">
-              Recovery
+              {locale.nav.recovery}
             </Link>
             <Link href="/accessibility" className="hover:text-[#0F5C63]">
-              Accessibility
+              {locale.nav.accessibility}
             </Link>
           </div>
         </div>
