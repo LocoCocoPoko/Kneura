@@ -177,14 +177,18 @@ export default function DashboardPage() {
               {INJURY_GUIDES.map((guide) => {
                 const loc = locale.injuries[guide.slug];
                 return (
-                  <Link key={guide.slug} href={`/injuries/${guide.slug}`} className="group flex items-center gap-4 py-4">
-                    <div aria-hidden="true" className="w-24 shrink-0 overflow-hidden rounded-xl border border-blue-100 sm:w-32"><InjuryDiagram slug={guide.slug} /></div>
-                    <div className="min-w-0 flex-1 space-y-1.5">
-                      <h3 className="text-sm font-semibold text-slate-900 group-hover:text-blue-700">{loc.title}</h3>
-                      <p className="text-xs leading-relaxed text-slate-500">{loc.tagline}</p>
+                  <div key={guide.slug} className="flex flex-col gap-4 py-4 sm:flex-row sm:items-center">
+                    <div className="w-full shrink-0 sm:w-48">
+                      <InjuryDiagram slug={guide.slug} imageHref={`/injuries/${guide.slug}`} />
                     </div>
-                    <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 group-hover:text-blue-700" />
-                  </Link>
+                    <Link href={`/injuries/${guide.slug}`} className="group flex min-w-0 flex-1 items-center gap-3 py-2">
+                      <div className="min-w-0 flex-1 space-y-1.5">
+                        <h3 className="text-sm font-semibold text-slate-900 group-hover:text-blue-700">{loc.title}</h3>
+                        <p className="text-xs leading-relaxed text-slate-500">{loc.tagline}</p>
+                      </div>
+                      <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 group-hover:text-blue-700" />
+                    </Link>
+                  </div>
                 );
               })}
             </div>

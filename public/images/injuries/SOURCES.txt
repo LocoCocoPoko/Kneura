@@ -1,0 +1,28 @@
+KNEURA injury illustration attribution
+
+patellar-dislocation.png
+Title: Blausen 0596 KneeAnatomy Front
+Creator: BruceBlaus / Blausen.com staff (2014)
+Source: Wikimedia Commons — https://commons.wikimedia.org/wiki/File:Blausen_0596_KneeAnatomy_Front.png
+License/status: CC BY 3.0 — https://creativecommons.org/licenses/by/3.0/
+Changes: Unmodified. Display scaled to fit; no crop or edits.
+Original: https://upload.wikimedia.org/wikipedia/commons/0/04/Blausen_0596_KneeAnatomy_Front.png
+SHA-256: 96de27ef3631c3dc0702056762957431aa34d7b997548d66e459dadae303cd8b
+
+acl-injury.png
+Title: Cruciate Ligaments
+Creator: BruceBlaus
+Source: Wikimedia Commons — https://commons.wikimedia.org/wiki/File:Cruciate_Ligaments.png
+License/status: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0/
+Changes: Unmodified. Display scaled to fit; no crop or edits.
+Original: https://upload.wikimedia.org/wikipedia/commons/5/53/Cruciate_Ligaments.png
+SHA-256: 28070081fd81fe45c94840e0b30ac96610be4ef1c6eb7e49cdae6fc523af6352
+
+meniscus-tear.png
+Title: Gray's Anatomy, plate 349
+Creator: Henry Vandyke Carter, Gray's Anatomy (1918)
+Source: Wikimedia Commons — https://commons.wikimedia.org/wiki/File:Gray349.png
+License/status: Public domain — https://creativecommons.org/publicdomain/mark/1.0/
+Changes: Unmodified. Display scaled to fit; no crop or edits.
+Original: https://upload.wikimedia.org/wikipedia/commons/a/a8/Gray349.png
+SHA-256: 1dbd60d6fdbcdec72bf56904425f9d3bb017eb67a3c3f1033734f14f67d10763

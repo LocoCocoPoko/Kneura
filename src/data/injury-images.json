@@ -1,0 +1,44 @@
+{
+  "patellar-dislocation": {
+    "file": "patellar-dislocation.png",
+    "title": "Blausen 0596 KneeAnatomy Front",
+    "creator": "BruceBlaus / Blausen.com staff (2014)",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Blausen_0596_KneeAnatomy_Front.png",
+    "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/0/04/Blausen_0596_KneeAnatomy_Front.png",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "Unmodified",
+    "alt": "Anterior knee anatomy illustration showing the patella, femur, tibia, fibula and patellar tendon in their normal positions.",
+    "width": 1500,
+    "height": 1500,
+    "sha256": "96de27ef3631c3dc0702056762957431aa34d7b997548d66e459dadae303cd8b"
+  },
+  "acl-injuries": {
+    "file": "acl-injury.png",
+    "title": "Cruciate Ligaments",
+    "creator": "BruceBlaus",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cruciate_Ligaments.png",
+    "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/5/53/Cruciate_Ligaments.png",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "changes": "Unmodified",
+    "alt": "Posterior and side views of the right knee showing the anterior and posterior cruciate ligaments (ACL and PCL) between the femur and tibia.",
+    "width": 1200,
+    "height": 831,
+    "sha256": "28070081fd81fe45c94840e0b30ac96610be4ef1c6eb7e49cdae6fc523af6352"
+  },
+  "meniscus-tears": {
+    "file": "meniscus-tear.png",
+    "title": "Gray's Anatomy, plate 349",
+    "creator": "Henry Vandyke Carter, Gray's Anatomy (1918)",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gray349.png",
+    "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Gray349.png",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "changes": "Unmodified",
+    "alt": "Superior view of the right tibial plateau from Gray's Anatomy showing the medial and lateral menisci and ligament attachments.",
+    "width": 400,
+    "height": 326,
+    "sha256": "1dbd60d6fdbcdec72bf56904425f9d3bb017eb67a3c3f1033734f14f67d10763"
+  }
+}

@@ -38,7 +38,10 @@
   1. Patellar Dislocation (`patellar-dislocation`)
   2. ACL Injuries (`acl-injuries`)
   3. Meniscus Tears (`meniscus-tears`)
-- Each page includes: custom inline SVG anatomy diagram, what the injury generally means, basic anatomy & explanation, commonly reported symptoms, why professional assessment matters, general treatment & rehabilitation pathways, and questions to ask a healthcare professional.
+- Each page includes: a properly licensed Wikimedia Commons medical anatomy illustration, what the injury generally means, basic anatomy & explanation, commonly reported symptoms, why professional assessment matters, general treatment & rehabilitation pathways, and questions to ask a healthcare professional.
+- Replace the three custom injury SVGs consistently on the injury index, every injury detail page, and homepage injury previews with locally bundled originals in `public/images/injuries/`: `patellar-dislocation.png` (anterior knee/patella), `acl-injury.png` (ACL/PCL), and `meniscus-tear.png` (superior tibial plateau with both menisci).
+- Use full-width, 176px-high (`h-44`) white image frames with `rounded-xl overflow-hidden object-contain p-2 border border-slate-200/80`. Preserve the entire illustration without cropping or stretching. Show visible creator, Wikimedia Commons source link, exact license/public-domain status, and change status in each caption; also bundle a plain-text source record for offline attribution.
+- Build preparation validates bundled originals and downloads only missing files using `curl`; existing bundled images must not require network access. Run typecheck, lint, and static build; confirm all three images decode and render from `out/`. Captions must accurately describe normal anatomy rather than implying the images show a tear or dislocation.
 - Clearly labelled as educational. Concise, plain language.
 - **Strict Prohibitions:** Never diagnose, never infer an injury from symptoms, never recommend individual treatment, never tell users to avoid MRI/surgery/care, never present material as an individual medical prescription.
 

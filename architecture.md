@@ -9,7 +9,8 @@
 - **Framework:** Next.js 15 (App Router) with static export (`output: "export"`, `trailingSlash: true`) so every page pre-renders cleanly to `out/` with `out/index.html` while running live on port 3000 via `next dev` in Preview.
 - **Language:** TypeScript (strict mode).
 - **Styling:** Tailwind CSS v4 via `@tailwindcss/postcss`.
-- **Icons & Visuals:** `lucide-react` for crisp clinical UI iconography; custom inline SVG components for all knee anatomy diagrams, exercise demonstrations, and progress visualizations (zero external placeholder image URLs).
+- **Icons & Visuals:** `lucide-react` for crisp clinical UI iconography; the shared `InjuryDiagram` component renders three locally bundled Wikimedia Commons medical PNGs with visible creator, source, exact license/public-domain status, and change credit. Exercise demonstrations, the biomechanical hero, and progress visualizations retain their existing SVGs. No external runtime image URLs.
+- **Injury Image Pipeline:** `src/data/injury-images.json` is the single source of image paths, attribution, dimensions, download URLs, and SHA-256 hashes. `scripts/prepare-injury-images.mjs` runs during `pnpm build`, validates bundled PNGs, restores only missing originals with `curl`, and writes offline attribution to `public/images/injuries/SOURCES.txt`. `next/image` is unoptimized for static export and uses full-width white, rounded, object-contained `h-44` frames on the index, detail pages, and homepage. Originals are not cropped, edited, or relicensed; the ACL illustration retains CC BY-SA 4.0, the anterior knee illustration CC BY 3.0, and Gray's Anatomy plate 349 is public domain.
 - **Persistence:** Typed, versioned storage abstraction (`StorageAdapter` -> `LocalStorageAdapter` + `MemoryStorageAdapter`) storing isolated real-user and demo-mode namespaces under `kneura.state.v1`. Designed so an optional SQLite or IndexedDB adapter can implement `StorageAdapter` in later phases without touching UI code.
 - **Testing:** Vitest for automated unit & state-machine tests covering safety screening priority rules, non-bypassable urgent locks, pause clinician-contact workflows, storage corruption recovery, and demo/real isolation.
 - **Constraints:** No authentication, no payments, no backend microservices, no external clinical APIs, no fake AI or pose estimation claims in Phase 1.
@@ -47,7 +48,7 @@
     ├── components/
     │   ├── layout/                # AppShell, TopHeader, DemoPitchBar, MobileNav, BrandMark
     │   ├── safety/                # SafetyScreenFlow, SafetyStatusBanner, DemoSafetySandbox
-    │   ├── diagrams/              # Custom inline SVG injury anatomy & exercise diagrams
+    │   ├── diagrams/              # Attributed local injury images & inline SVG exercise diagrams
     │   └── ui/                    # ClinicalCard, DisclaimerBanner, PillarBadge, ProgressChart
     ├── context/
     │   └── KneuraProvider.tsx     # Client-side state hydration & isolated real/demo actions

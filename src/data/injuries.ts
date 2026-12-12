@@ -28,7 +28,7 @@ export const INJURY_GUIDES: readonly InjuryGuide[] = [
     anatomyExplanation:
       "Normally, the patella glides smoothly up and down inside the femoral trochlear groove as the knee bends and straightens. Soft tissues — particularly the medial patellofemoral ligament (MPFL) on the inner side — together with the quadriceps muscles help keep the kneecap centred during movement.",
     diagramCaption:
-      "Simplified anterior view showing the patella shifting laterally relative to the femoral groove and inner stabilising ligament (MPFL).",
+      "Anterior knee anatomy showing the patella (kneecap) in its normal position. This illustration does not depict a dislocation.",
     commonlyReportedSymptoms: [
       "A visible shift or out-of-place appearance of the kneecap at the time of injury.",
       "Sudden pain at the front or inner edge of the knee, often after a twisting movement or direct knock.",
@@ -72,7 +72,7 @@ export const INJURY_GUIDES: readonly InjuryGuide[] = [
     anatomyExplanation:
       "The ACL runs diagonally inside the centre of the knee between the thigh bone (femur) and shin bone (tibia). Its main role is to limit excessive forward sliding of the shin bone and control rotational stability when cutting, turning, or landing.",
     diagramCaption:
-      "Simplified schematic of the ACL crossing diagonally between the femur and tibia to provide front-to-back and rotational stability.",
+      "Posterior and side views of the right knee showing the ACL and PCL between the femur and tibia. Normal anatomy is shown, not a ligament tear.",
     commonlyReportedSymptoms: [
       "A distinct popping sensation or sound inside the knee at the moment of injury.",
       "Rapid swelling inside the knee joint within the first several hours.",
@@ -116,7 +116,7 @@ export const INJURY_GUIDES: readonly InjuryGuide[] = [
     anatomyExplanation:
       "Positioned between the rounded end of the femur and the flat top of the tibia, the menisci act as shock absorbers and load distributors while improving joint congruency. The outer rim of each meniscus has better blood supply than the inner edge, which clinicians consider when discussing healing potential.",
     diagramCaption:
-      "Simplified top-down and front view illustrating the medial and lateral C-shaped menisci sitting on the tibial plateau.",
+      "Superior (top-down) view of the right tibial plateau showing the medial and lateral menisci and ligament attachments. Normal anatomy is shown, not a meniscus tear.",
     commonlyReportedSymptoms: [
       "Localised pain along the inner or outer joint line of the knee.",
       "Intermittent catching, clicking, or a sensation that the knee momentarily snags.",

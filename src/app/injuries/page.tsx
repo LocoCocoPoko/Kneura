@@ -23,7 +23,7 @@ export default function InjuriesIndexPage() {
         {INJURY_GUIDES.map((guide) => (
           <article key={guide.slug} className="guide-tile flex flex-col">
             <div className="border-b border-[#E5E7EB] py-4">
-              <InjuryDiagram slug={guide.slug} />
+              <InjuryDiagram slug={guide.slug} imageHref={`/injuries/${guide.slug}`} />
             </div>
             <div className="flex flex-1 flex-col pt-4">
               <h2 className="section-heading">{guide.title}</h2>

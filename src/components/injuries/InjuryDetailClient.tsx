@@ -80,12 +80,7 @@ export function InjuryDetailClient({
             {guide.anatomyExplanation}
           </p>
         </div>
-        <figure className="neutral-strip space-y-2">
-          <InjuryDiagram slug={slug} />
-          <figcaption className="text-center text-xs text-[#6B7280]">
-            {diagramCaption}
-          </figcaption>
-        </figure>
+        <InjuryDiagram slug={slug} caption={diagramCaption} />
       </section>
 
       {/* Commonly Reported Symptoms & Why Professional Assessment Matters */}
