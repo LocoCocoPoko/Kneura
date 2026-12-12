@@ -5,6 +5,8 @@
 - **Tagline:** Protect. Understand. Recover.
 - **Four Equal Pillars:** Prevention, Movement Analysis (Intelligence), Recovery, Accessibility.
 - **Positioning:** Practical, human-centred assistive knee-health platform complementing professional clinical care. Must not be framed solely as physiotherapy or financial accessibility.
+- **Homepage Label:** Use “Unified Care Platform” (with a Malayalam equivalent) beside the four-pillar heading, not an implementation-phase completion label.
+- **Laptop Navigation:** At 1280px–1366px viewport widths, keep all desktop navigation links, including Accessibility, fully visible without clipping or a horizontal navigation scrollbar; retain existing language and safety controls.
 
 ## 2. Core Functional Requirements
 

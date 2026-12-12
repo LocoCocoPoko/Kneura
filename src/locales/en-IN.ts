@@ -50,7 +50,7 @@ export const enIN: LocaleDictionary = {
     fourPillarsHeading: "Four Connected Pillars of Knee Health",
     fourPillarsSub:
       "Every area of KNEURA connects directly to your safety screen, education guides, and clinician-aligned recovery routine.",
-    phaseTag: "Phases 1–3 Complete",
+    phaseTag: "Unified Care Platform",
     injuryGuidesKicker: "Educational Resource",
     injuryGuidesTitle: "Knee Injury Guides",
     viewAllGuides: "View all guides",

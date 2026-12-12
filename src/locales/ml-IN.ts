@@ -49,7 +49,7 @@ export const mlIN: LocaleDictionary = {
     fourPillarsHeading: "കാൽമുട്ട് ആരോഗ്യത്തിന്റെ നാല് പ്രധാന തൂണുകൾ",
     fourPillarsSub:
       "സുരക്ഷാ പരിശോധന, ലളിതമായ വിവരങ്ങൾ, ഡോക്ടർ നിർദ്ദേശിച്ച വ്യായാമ രേഖകൾ എന്നിവ പരസ്പരം ബന്ധപ്പെട്ടിരിക്കുന്നു.",
-    phaseTag: "ഘട്ടം 1–3 പൂർത്തിയായി",
+    phaseTag: "ഏകീകൃത പരിചരണ പ്ലാറ്റ്‌ഫോം",
     injuryGuidesKicker: "വിദ്യാഭ്യാസ വിവരങ്ങൾ",
     injuryGuidesTitle: "കാൽമുട്ട് പരിക്ക് ഗൈഡുകൾ",
     viewAllGuides: "എല്ലാം കാണുക",

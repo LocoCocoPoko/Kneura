@@ -83,7 +83,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {/* Desktop Navigation */}
           <nav
             aria-label="Primary navigation"
-            className="hidden xl:flex items-center gap-0.5 min-w-0 overflow-x-auto"
+            className="hidden xl:flex flex-1 min-w-0 items-center justify-center gap-0"
           >
             {primaryNav.map((item) => {
               const active = isRouteActive(pathname, item.href);
@@ -91,7 +91,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`whitespace-nowrap px-1.5 2xl:px-2.5 py-1.5 rounded-lg text-[11.5px] 2xl:text-[13px] font-medium transition-colors ${
+                  className={`min-w-0 whitespace-normal break-words text-center leading-tight px-1 2xl:px-2.5 py-1.5 rounded-lg text-[11px] 2xl:text-[13px] font-medium transition-colors ${
                     active
                       ? "bg-[#EAF4F5] text-[#0F5C63]"
                       : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
