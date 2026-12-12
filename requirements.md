@@ -8,6 +8,14 @@
 - **Homepage Label:** Use “Unified Care Platform” (with a Malayalam equivalent) beside the four-pillar heading, not an implementation-phase completion label.
 - **Laptop Navigation:** At 1280px–1366px viewport widths, keep all desktop navigation links, including Accessibility, fully visible without clipping or a horizontal navigation scrollbar; retain existing language and safety controls.
 
+### Visual Presentation
+- Use a clean, minimalist product interface: pure white canvas, #F9FAFB / #F3F4F6 neutral surfaces, #111827 ink, #6B7280 labels, #E5E7EB 1px hairlines, and #0F766E accent reserved for primary actions and active states.
+- Keep a 56px sticky single-row header with compact wordmark, single-line desktop navigation, segmented language and Demo controls, plus a minimal horizontal demo-stage sub-bar and reset action when sample mode is enabled.
+- Homepage: compact product title and subtitle, current safety status, one primary action, and a uniform interactive four-pillar grid. Replace repeated decorative pills and stacked boxes with whitespace and clear dividers; retain all educational and exercise links.
+- Apply the same surface and typography system throughout prevention, movement analysis, injury guides, exercises, safety screening, recovery, and accessibility. Use tabular numerals for metrics. Present disclaimers and sample-data boundaries in legible neutral strips; retain urgent warning prominence and all locks.
+- This is presentation-only. Do not alter src/lib/pose/*, src/lib/safety.ts, src/lib/storage/*, src/lib/speech/*, or src/locales/*. Preserve every route, MediaPipe video/canvas overlay, camera/sample/calibration control, safety action, Recovery chart/log, and English/Malayalam voice/read-along fallback.
+- Validate with pnpm typecheck, pnpm lint, and pnpm build with zero errors before delivery.
+
 ## 2. Core Functional Requirements
 
 ### A. Unified Four-Pillar Dashboard (`/`)

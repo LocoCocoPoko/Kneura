@@ -79,34 +79,28 @@ export default function AccessibilityPage() {
   ];
 
   return (
-    <div className="space-y-8 max-w-5xl mx-auto">
-      <header className="space-y-3">
-        <div className="inline-flex items-center gap-2 rounded-full border border-[#EAD5BE] bg-[#FBF4EC] px-3 py-1 text-xs font-semibold text-[#8A5A2B]">
-          <Languages className="h-3.5 w-3.5" />
+    <div className="product-page mx-auto max-w-5xl">
+      <header className="page-header">
+        <div className="mb-2 inline-flex items-center gap-2 text-xs font-medium text-[#6B7280]">
+          <Languages className="h-3.5 w-3.5" aria-hidden="true" />
           <span>{ui.pillarBadge}</span>
         </div>
-        <h1 className="font-heading text-3xl font-bold text-slate-900">
-          {ui.pageTitle}
-        </h1>
-        <p className="text-base text-slate-600 leading-relaxed max-w-3xl">
-          {ui.pageSubtitle}
-        </p>
+        <h1 className="page-title">{ui.pageTitle}</h1>
+        <p className="page-subtitle mt-2">{ui.pageSubtitle}</p>
       </header>
 
-      {/* Active Language Selection & Live Voice / Read-Along Demo */}
-      <section className="grid gap-5 lg:grid-cols-12">
-        <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
+      {/* Language, readable text comfort, and voice guidance */}
+      <section className="surface-section grid gap-x-8 gap-y-8 lg:grid-cols-12">
+        <div className="space-y-4 lg:col-span-7">
           <div className="flex items-center gap-2">
-            <Languages className="h-5 w-5 text-[#0F5C63]" />
-            <h2 className="font-heading text-lg font-bold text-slate-900">
-              {ui.languageCardTitle}
-            </h2>
+            <Languages className="h-4 w-4 text-[#6B7280]" aria-hidden="true" />
+            <h2 className="section-heading">{ui.languageCardTitle}</h2>
           </div>
-          <p className="text-sm text-slate-600 leading-relaxed">
+          <p className="max-w-2xl text-sm leading-relaxed text-[#4B5563]">
             {ui.languageCardDesc}
           </p>
 
-          <div className="grid gap-2.5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 border-y border-[#E5E7EB] sm:grid-cols-2 sm:gap-x-6">
             {activeLanguages.map((lang) => {
               const selected =
                 hydrated &&
@@ -119,64 +113,46 @@ export default function AccessibilityPage() {
                 <button
                   key={lang.code}
                   type="button"
+                  aria-pressed={selected}
                   onClick={() => setLanguagePreference(lang.code)}
-                  className={`text-left rounded-xl border p-3.5 transition-colors cursor-pointer ${
-                    selected
-                      ? "border-[#0F5C63] bg-[#EAF4F5]"
-                      : "border-slate-200 bg-white hover:border-slate-300"
+                  className={`border-b border-[#E5E7EB] py-4 text-left transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] ${
+                    selected ? "bg-[#F9FAFB]" : "bg-white hover:bg-[#F9FAFB]"
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-heading text-sm font-bold text-slate-900">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className={`text-sm font-semibold ${selected ? "text-[#0F766E]" : "text-[#111827]"}`}>
                       {lang.name}
                     </span>
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${
-                        lang.status === "active"
-                          ? "bg-emerald-100 text-emerald-800"
-                          : "bg-slate-100 text-slate-600"
-                      }`}
-                    >
-                      {lang.status === "active"
-                        ? ui.activeStatusLabel
-                        : ui.plannedStatusLabel}
+                    <span className="text-[10px] font-medium uppercase tracking-wide text-[#6B7280]">
+                      {lang.status === "active" ? ui.activeStatusLabel : ui.plannedStatusLabel}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-500 mt-0.5">{lang.nativeLabel}</p>
-                  <p className="text-xs text-slate-600 mt-2 leading-relaxed">
-                    {lang.note}
-                  </p>
+                  <p className="mt-1 text-xs text-[#6B7280]">{lang.nativeLabel}</p>
+                  <p className="mt-2 text-xs leading-relaxed text-[#4B5563]">{lang.note}</p>
                 </button>
               );
             })}
           </div>
-          <p className="text-[11px] text-slate-500">{locale.translationDisclaimer}</p>
+          <p className="text-xs leading-relaxed text-[#6B7280]">{locale.translationDisclaimer}</p>
         </div>
 
-        {/* Readable Text Comfort & Live Voice Demo */}
-        <div className="lg:col-span-5 space-y-5">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-3.5">
+        <div className="space-y-7 lg:col-span-5">
+          <section className="space-y-3 border-t border-[#E5E7EB] pt-5">
             <div className="flex items-center gap-2">
-              <Type className="h-5 w-5 text-[#0F5C63]" />
-              <h2 className="font-heading text-base font-bold text-slate-900">
-                {ui.readableTextTitle}
-              </h2>
+              <Type className="h-4 w-4 text-[#6B7280]" aria-hidden="true" />
+              <h2 className="section-heading">{ui.readableTextTitle}</h2>
             </div>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              {ui.readableTextDesc}
-            </p>
-            <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-[#F7F9FA] px-3.5 py-2.5 text-sm cursor-pointer">
-              <span className="font-medium text-slate-800">
-                {ui.largeTextToggleLabel}
-              </span>
+            <p className="text-sm leading-relaxed text-[#4B5563]">{ui.readableTextDesc}</p>
+            <label className="neutral-strip flex cursor-pointer items-center justify-between gap-3 text-sm">
+              <span className="font-medium text-[#111827]">{ui.largeTextToggleLabel}</span>
               <input
                 type="checkbox"
                 checked={hydrated && state.preferences.largeText}
                 onChange={toggleLargeText}
-                className="h-4 w-4 rounded accent-[#0F5C63]"
+                className="h-4 w-4 rounded accent-[#0F766E]"
               />
             </label>
-          </div>
+          </section>
 
           <VoiceGuidancePanel
             title={ui.voiceDemoTitle}
@@ -186,85 +162,64 @@ export default function AccessibilityPage() {
         </div>
       </section>
 
-      {/* Plain-Language Medical Information Glossary */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 space-y-5">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+      {/* Plain-language medical information glossary */}
+      <section className="surface-section space-y-5">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 className="font-heading text-xl font-bold text-slate-900">
-              {ui.glossaryHeading}
-            </h2>
-            <p className="text-sm text-slate-600 mt-0.5">{ui.glossarySub}</p>
+            <h2 className="section-heading">{ui.glossaryHeading}</h2>
+            <p className="mt-1 text-sm text-[#6B7280]">{ui.glossarySub}</p>
           </div>
           <div className="relative w-full sm:w-64">
-            <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]" aria-hidden="true" />
             <input
               type="search"
               value={glossaryQuery}
               onChange={(e) => setGlossaryQuery(e.target.value)}
               placeholder={ui.glossaryPlaceholder}
               aria-label={ui.glossaryPlaceholder}
-              className="w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 py-2 text-sm text-slate-900 focus:border-[#0F5C63] focus:outline-none"
+              className="w-full rounded-md border border-[#D1D5DB] bg-white py-2 pl-9 pr-3 text-sm text-[#111827] focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15"
             />
           </div>
         </div>
 
-        <div className="grid gap-3.5 md:grid-cols-2">
+        <div className="grid gap-x-8 md:grid-cols-2">
           {filteredGlossary.map((entry) => (
-            <div
-              key={entry.term}
-              className="rounded-xl border border-slate-200 bg-[#F7F9FA] p-4 space-y-1.5"
-            >
-              <h3 className="font-heading text-sm font-bold text-[#0F5C63]">
-                {entry.term}
-              </h3>
-              <p className="text-sm text-slate-800 leading-relaxed">
-                {entry.plainMeaning}
+            <article key={entry.term} className="border-t border-[#E5E7EB] py-4">
+              <h3 className="text-sm font-semibold text-[#111827]">{entry.term}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#374151]">{entry.plainMeaning}</p>
+              <p className="mt-2 text-xs leading-relaxed text-[#6B7280]">
+                <strong className="font-medium text-[#4B5563]">Everyday picture:</strong> {entry.everydayExample}
               </p>
-              <p className="text-xs text-slate-600">
-                <strong>Everyday picture:</strong> {entry.everydayExample}
-              </p>
-            </div>
+            </article>
           ))}
         </div>
 
         {filteredGlossary.length === 0 && (
-          <p className="text-sm text-slate-500 text-center py-4">
+          <p className="border-t border-[#E5E7EB] py-4 text-sm text-[#6B7280]">
             No glossary terms matched &ldquo;{glossaryQuery}&rdquo;.
           </p>
         )}
       </section>
 
-      {/* Affordable Rehabilitation Resource Information */}
-      <section className="space-y-4">
+      {/* Affordable rehabilitation resource information */}
+      <section className="surface-section space-y-5">
         <div className="flex items-center gap-2">
-          <HandHeart className="h-5 w-5 text-[#8A5A2B]" />
-          <h2 className="font-heading text-xl font-bold text-slate-900">
-            {ui.affordableHeading}
-          </h2>
+          <HandHeart className="h-4 w-4 text-[#6B7280]" aria-hidden="true" />
+          <h2 className="section-heading">{ui.affordableHeading}</h2>
         </div>
 
-        <div className="grid gap-5 md:grid-cols-3">
+        <div className="grid gap-x-6 gap-y-0 md:grid-cols-3">
           {AFFORDABLE_RESOURCES.map((resource) => (
-            <article
-              key={resource.title}
-              className="rounded-2xl border border-slate-200 bg-white p-6 space-y-3"
-            >
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#8A5A2B]">
+            <article key={resource.title} className="guide-tile space-y-3">
+              <span className="text-[11px] font-medium uppercase tracking-wide text-[#6B7280]">
                 {resource.category}
               </span>
-              <h3 className="font-heading text-base font-bold text-slate-900">
-                {resource.title}
-              </h3>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                {resource.description}
-              </p>
-              <ul className="space-y-2 pt-2 border-t border-slate-100">
+              <h3 className="text-base font-semibold text-[#111827]">{resource.title}</h3>
+              <p className="text-sm leading-relaxed text-[#4B5563]">{resource.description}</p>
+              <ul className="space-y-2 border-t border-[#E5E7EB] pt-3">
                 {resource.practicalTips.map((tip) => (
-                  <li
-                    key={tip}
-                    className="flex items-start gap-2 text-xs text-slate-700 leading-relaxed"
-                  >
-                    <CheckCircle2 className="h-3.5 w-3.5 text-[#0F5C63] shrink-0 mt-0.5" />
+                  <li key={tip} className="flex items-start gap-2 text-xs leading-relaxed text-[#4B5563]">
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#6B7280]" aria-hidden="true" />
                     <span>{tip}</span>
                   </li>
                 ))}
@@ -275,7 +230,7 @@ export default function AccessibilityPage() {
 
         <ClinicalCallout tone="neutral" title="Technology Complements Care">
           Affordable tools help make knee education easier to reach, but they do not replace qualified medical evaluation. Explore our{" "}
-          <Link href="/injuries" className="font-semibold text-[#0F5C63] underline">
+          <Link href="/injuries" className="text-link font-medium">
             {locale.nav.injuryEducation}
           </Link>{" "}
           for printable question lists to bring to public or private clinics.

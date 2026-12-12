@@ -125,7 +125,7 @@ export function SafetyScreenFlow({
 
   if (!hydrated) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-8 text-sm text-slate-500">
+      <div className="neutral-strip text-sm">
         Loading safety screening state...
       </div>
     );
@@ -134,7 +134,7 @@ export function SafetyScreenFlow({
   return (
     <div className="space-y-6">
       {/* Header status summary */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5">
+      <div className="surface-section flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
             Real User Session Status
@@ -144,7 +144,7 @@ export function SafetyScreenFlow({
           </div>
         </div>
         {safety.evaluatedAt && (
-          <p className="font-mono text-xs text-slate-500">
+          <p className="font-mono tabular-nums text-xs text-slate-500">
             Last screened:{" "}
             {new Date(safety.evaluatedAt).toLocaleString("en-GB", {
               dateStyle: "medium",
@@ -161,27 +161,27 @@ export function SafetyScreenFlow({
       {safety.status === "URGENT_MEDICAL_ASSESSMENT" && (
         <section
           aria-live="assertive"
-          className="rounded-2xl border-2 border-red-400 bg-red-50 p-6 sm:p-8 space-y-5"
+          className="rounded-md border-2 border-red-400 bg-white p-5 sm:p-6 space-y-5"
         >
           <div className="flex items-start gap-3.5">
-            <div className="rounded-xl bg-red-700 p-2.5 text-white shrink-0">
+            <div className="rounded-md border border-red-300 bg-white p-2.5 text-red-700 shrink-0">
               <AlertTriangle className="h-6 w-6" />
             </div>
             <div className="space-y-1.5">
-              <span className="inline-block rounded-md bg-red-100 border border-red-300 px-2.5 py-0.5 font-mono text-xs font-bold uppercase tracking-wider text-red-900">
+              <span className="inline-block text-xs font-bold uppercase tracking-wider text-red-800">
                 {s.urgentHeading}
               </span>
-              <h2 className="font-heading text-2xl font-bold text-red-950">
+              <h2 className="font-heading text-2xl font-bold text-slate-950">
                 {locale.code === "ml-IN" ? s.urgentMessage : URGENT_MESSAGE}
               </h2>
-              <p className="text-sm text-red-900 leading-relaxed">
+              <p className="text-sm text-slate-700 leading-relaxed">
                 Exercise sessions are immediately blocked for this user session. Because one or more urgent warning signs were reported, KNEURA does not provide an exercise override.
               </p>
             </div>
           </div>
 
-          <div className="rounded-xl border border-red-200 bg-white p-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-red-800 mb-2">
+          <div className="neutral-strip">
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
               Selected Warning Signs
             </p>
             <ul className="space-y-1.5 text-sm text-slate-900">
@@ -194,8 +194,8 @@ export function SafetyScreenFlow({
             </ul>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-red-200 bg-red-100/70 px-4 py-3 text-sm text-red-950">
-            <Lock className="h-4 w-4 text-red-800 shrink-0" />
+          <div className="flex flex-wrap items-center gap-3 rounded-md border border-l-2 border-red-300 border-l-red-600 bg-[#F9FAFB] px-4 py-3 text-sm text-slate-800">
+            <Lock className="h-4 w-4 text-red-700 shrink-0" />
             <span>
               Exercise access remains locked for this session. Contact an urgent medical service, emergency department, or orthopaedic clinician for prompt evaluation.
             </span>
@@ -204,13 +204,13 @@ export function SafetyScreenFlow({
           <div className="flex flex-wrap gap-3 pt-1">
             <Link
               href="/injuries"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-medium text-red-900 hover:bg-red-100"
+              className="secondary-button text-sm"
             >
               Read Educational Injury Guides
             </Link>
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="secondary-button text-sm"
             >
               Return to Dashboard
             </Link>
@@ -222,34 +222,34 @@ export function SafetyScreenFlow({
       {safety.status === "PAUSE" && (
         <section
           aria-live="polite"
-          className="rounded-2xl border-2 border-amber-300 bg-amber-50/90 p-6 sm:p-8 space-y-5"
+          className="surface-section space-y-5"
         >
           <div className="flex items-start gap-3.5">
-            <div className="rounded-xl bg-amber-700 p-2.5 text-white shrink-0">
+            <div className="rounded-md border border-slate-300 bg-white p-2.5 text-slate-600 shrink-0">
               <AlertCircle className="h-6 w-6" />
             </div>
             <div className="space-y-1.5">
-              <span className="inline-block rounded-md bg-amber-100 border border-amber-300 px-2.5 py-0.5 font-mono text-xs font-bold uppercase tracking-wider text-amber-900">
+              <span className="inline-block text-xs font-bold uppercase tracking-wider text-slate-600">
                 {s.pauseHeading}
               </span>
-              <h2 className="font-heading text-2xl font-bold text-amber-950">
+              <h2 className="font-heading text-2xl font-bold text-slate-950">
                 {locale.code === "ml-IN" ? s.pauseMessage : PAUSE_MESSAGE}
               </h2>
-              <p className="text-sm text-amber-900 leading-relaxed">
+              <p className="text-sm text-slate-700 leading-relaxed">
                 Exercise access is paused. Before starting your next session, acknowledge this warning and confirm that you have contacted your treating physiotherapist or clinician.
               </p>
             </div>
           </div>
 
           {safety.selectedPauseIds.length > 0 && (
-            <div className="rounded-xl border border-amber-200 bg-white p-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-amber-800 mb-2">
+            <div className="neutral-strip">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
                 Reported Symptoms Triggering Pause
               </p>
               <ul className="space-y-1.5 text-sm text-slate-900">
                 {getPauseLabels(safety.selectedPauseIds).map((label) => (
                   <li key={label} className="flex items-center gap-2 font-medium">
-                    <span className="h-2 w-2 rounded-full bg-amber-600 shrink-0" />
+                    <span className="h-2 w-2 rounded-full bg-slate-400 shrink-0" />
                     <span>{label}</span>
                   </li>
                 ))}
@@ -258,13 +258,13 @@ export function SafetyScreenFlow({
           )}
 
           {/* Step 1: Acknowledge warning */}
-          <div className="rounded-xl border border-amber-200 bg-white p-5 space-y-4">
+          <div className="border-t border-slate-200 pt-4 space-y-4">
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-heading text-base font-semibold text-slate-900">
                 Step 1: Acknowledge Pause Warning
               </h3>
               {safety.pauseAcknowledged && (
-                <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600">
                   <CheckCircle2 className="h-4 w-4" /> Acknowledged
                 </span>
               )}
@@ -277,7 +277,7 @@ export function SafetyScreenFlow({
                     type="checkbox"
                     checked={ackChecked}
                     onChange={(e) => setAckChecked(e.target.checked)}
-                    className="mt-1 h-4 w-4 rounded border-slate-300 accent-[#0F5C63]"
+                    className="mt-1 h-4 w-4 rounded border-slate-300 accent-[#0F766E]"
                   />
                   <span>
                     I acknowledge that I should stop exercising today because of the symptoms selected above.
@@ -287,7 +287,7 @@ export function SafetyScreenFlow({
                   type="button"
                   disabled={!ackChecked}
                   onClick={acknowledgeRealPause}
-                  className="rounded-lg bg-amber-800 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-amber-900 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+                  className="primary-button text-sm disabled:opacity-45 disabled:cursor-not-allowed"
                 >
                   Acknowledge Warning
                 </button>
@@ -301,9 +301,9 @@ export function SafetyScreenFlow({
 
           {/* Step 2: Confirm clinician contacted before next session */}
           <div
-            className={`rounded-xl border p-5 space-y-4 ${
+            className={`border-t border-slate-200 pt-4 space-y-4 ${
               safety.pauseAcknowledged
-                ? "border-amber-200 bg-white"
+                ? "border-slate-200 bg-white"
                 : "border-slate-200 bg-slate-50 opacity-70"
             }`}
           >
@@ -319,7 +319,7 @@ export function SafetyScreenFlow({
                 disabled={!safety.pauseAcknowledged}
                 checked={clinicianChecked}
                 onChange={(e) => setClinicianChecked(e.target.checked)}
-                className="mt-1 h-4 w-4 rounded border-slate-300 accent-[#0F5C63]"
+                className="mt-1 h-4 w-4 rounded border-slate-300 accent-[#0F766E]"
               />
               <span>
                 I confirm that I have contacted my treating physiotherapist or healthcare professional regarding these symptoms before attempting my next session.
@@ -335,7 +335,7 @@ export function SafetyScreenFlow({
                 setAckChecked(false);
                 setClinicianChecked(false);
               }}
-              className="rounded-lg bg-[#0F5C63] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0B474D] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+              className="primary-button text-sm disabled:opacity-45 disabled:cursor-not-allowed"
             >
               Confirm Clinician Contact &amp; Unlock Fresh Screening
             </button>
@@ -347,17 +347,17 @@ export function SafetyScreenFlow({
       {safety.status === "CONTINUE" && (
         <section
           aria-live="polite"
-          className="rounded-2xl border-2 border-emerald-300 bg-emerald-50/70 p-6 sm:p-8 space-y-6"
+          className="surface-section space-y-6"
         >
           <div className="flex items-start gap-3.5">
-            <div className="rounded-xl bg-emerald-700 p-2.5 text-white shrink-0">
+            <div className="rounded-md border border-slate-300 bg-white p-2.5 text-slate-600 shrink-0">
               <CheckCircle2 className="h-6 w-6" />
             </div>
             <div className="space-y-1.5">
-              <span className="inline-block rounded-md bg-emerald-100 border border-emerald-300 px-2.5 py-0.5 font-mono text-xs font-bold uppercase tracking-wider text-emerald-900">
+              <span className="inline-block text-xs font-bold uppercase tracking-wider text-slate-600">
                 {s.continueHeading}
               </span>
-              <h2 className="font-heading text-xl sm:text-2xl font-bold text-emerald-950">
+              <h2 className="font-heading text-xl sm:text-2xl font-bold text-slate-950">
                 {locale.code === "ml-IN" ? s.continueMessage : CONTINUE_MESSAGE}
               </h2>
             </div>
@@ -370,10 +370,10 @@ export function SafetyScreenFlow({
           {/* Log a completed clinician-approved session */}
           <form
             onSubmit={handleLogSession}
-            className="rounded-xl border border-emerald-200 bg-white p-5 space-y-4"
+            className="border-t border-slate-200 pt-4 space-y-4"
           >
             <div className="flex items-center gap-2">
-              <ClipboardCheck className="h-5 w-5 text-[#0F5C63]" />
+              <ClipboardCheck className="h-5 w-5 text-slate-500" />
               <h3 className="font-heading text-base font-semibold text-slate-900">
                 Record Your Clinician-Approved Exercise Session
               </h3>
@@ -394,7 +394,7 @@ export function SafetyScreenFlow({
                   id="exercise-select"
                   value={chosenExercise}
                   onChange={(e) => setChosenExercise(e.target.value as ExerciseSlug)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0F5C63] focus:outline-none"
+                  className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0F766E] focus:outline-none"
                 >
                   {EXERCISE_GUIDES.map((ex) => (
                     <option key={ex.slug} value={ex.slug}>
@@ -418,7 +418,7 @@ export function SafetyScreenFlow({
                   max={120}
                   value={durationMinutes}
                   onChange={(e) => setDurationMinutes(Number(e.target.value) || 1)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0F5C63] focus:outline-none"
+                  className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0F766E] focus:outline-none"
                 />
               </div>
 
@@ -433,7 +433,7 @@ export function SafetyScreenFlow({
                   id="comfort-select"
                   value={comfort}
                   onChange={(e) => setComfort(e.target.value as SessionComfortRating)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0F5C63] focus:outline-none"
+                  className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0F766E] focus:outline-none"
                 >
                   <option value="comfortable">Comfortable &amp; controlled</option>
                   <option value="mild-effort">Mild muscular effort</option>
@@ -456,12 +456,12 @@ export function SafetyScreenFlow({
                 placeholder="e.g., Used sturdy dining chair; slow controlled tempo."
                 value={planNote}
                 onChange={(e) => setPlanNote(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0F5C63] focus:outline-none"
+                className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0F766E] focus:outline-none"
               />
             </div>
 
             {loggedSuccess && (
-              <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm font-medium text-emerald-900">
+              <div className="neutral-strip text-sm font-medium">
                 {loggedSuccess}
               </div>
             )}
@@ -470,13 +470,13 @@ export function SafetyScreenFlow({
               <div className="flex flex-wrap gap-2">
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#0F5C63] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0B474D] cursor-pointer"
+                  className="inline-flex items-center gap-2 primary-button text-sm"
                 >
                   Save Completed Session
                 </button>
                 <Link
                   href={`/exercises/${chosenExercise}`}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  className="secondary-button text-sm"
                 >
                   Review Exercise Guide
                   <ArrowRight className="h-4 w-4" />
@@ -484,7 +484,7 @@ export function SafetyScreenFlow({
               </div>
               <Link
                 href="/recovery"
-                className="text-sm font-medium text-[#0F5C63] hover:underline"
+                className="text-link text-sm"
               >
                 View Progress History
               </Link>
@@ -492,7 +492,7 @@ export function SafetyScreenFlow({
           </form>
 
           {/* Allow re-screening if new symptoms appear during the day */}
-          <div className="border-t border-emerald-200 pt-4">
+          <div className="border-t border-slate-200 pt-4">
             <p className="text-xs text-slate-600 mb-2">
               Stopped or noticed a new symptom? Re-run the safety screen immediately below.
             </p>
@@ -504,16 +504,16 @@ export function SafetyScreenFlow({
       {(safety.status === "UNSCREENED" || safety.status === "CONTINUE") && (
         <form
           onSubmit={handleEvaluateReal}
-          className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 space-y-7"
+          className="surface-section space-y-7"
         >
           <div className="space-y-1.5">
-            <div className="flex items-center gap-2 text-[#0F5C63]">
+            <div className="flex items-center gap-2 text-slate-600">
               <ShieldCheck className="h-5 w-5" />
               <span className="text-xs font-semibold uppercase tracking-wider">
                 {s.pageTitle}
               </span>
             </div>
-            <h2 className="font-heading text-xl font-bold text-slate-900">
+            <h2 className="section-heading">
               {safety.status === "CONTINUE"
                 ? "Report Any New Symptoms Before Continuing"
                 : s.pageTitle}
@@ -525,24 +525,24 @@ export function SafetyScreenFlow({
 
           {/* Section 1: Urgent Warning Signs */}
           <fieldset className="space-y-3">
-            <legend className="flex items-center gap-2 text-sm font-bold text-red-900">
+            <legend className="flex items-center gap-2 text-sm font-bold text-slate-900">
               <AlertTriangle className="h-4 w-4 text-red-700" />
               <span>{s.urgentSectionTitle}</span>
             </legend>
             <p className="text-xs text-slate-600">
               {s.urgentSectionSubtitle}
             </p>
-            <div className="grid gap-2.5 sm:grid-cols-2">
+            <div className="grid gap-x-4 sm:grid-cols-2">
               {URGENT_WARNING_SIGNS.map((sign) => {
                 const checked = selectedUrgent.includes(sign.id);
                 const localized = s.urgentItems[sign.id];
                 return (
                   <label
                     key={sign.id}
-                    className={`flex items-start gap-3 rounded-xl border p-3.5 transition-colors cursor-pointer ${
+                    className={`flex items-start gap-3 border-b border-slate-200 px-2 py-3 transition-colors cursor-pointer ${
                       checked
-                        ? "border-red-400 bg-red-50/90"
-                        : "border-slate-200 bg-white hover:border-slate-300"
+                        ? "border-l-2 border-l-[#0F766E] bg-[#F9FAFB]"
+                        : "border-transparent bg-white hover:bg-[#F9FAFB]"
                     }`}
                   >
                     <input
@@ -551,7 +551,7 @@ export function SafetyScreenFlow({
                       onChange={() =>
                         toggleSelection(sign.id, selectedUrgent, setSelectedUrgent)
                       }
-                      className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-red-700"
+                      className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-[#0F766E]"
                     />
                     <span className="text-sm">
                       <span className="block font-semibold text-slate-900">
@@ -568,9 +568,9 @@ export function SafetyScreenFlow({
           </fieldset>
 
           {/* Section 2: Pause-Level Symptoms */}
-          <fieldset className="space-y-3 pt-2 border-t border-slate-100">
-            <legend className="flex items-center gap-2 text-sm font-bold text-amber-900">
-              <AlertCircle className="h-4 w-4 text-amber-700" />
+          <fieldset className="space-y-3 pt-4 border-t border-slate-200">
+            <legend className="flex items-center gap-2 text-sm font-bold text-slate-900">
+              <AlertCircle className="h-4 w-4 text-slate-500" />
               <span>{s.pauseSectionTitle}</span>
             </legend>
             <p className="text-xs text-slate-600">
@@ -583,10 +583,10 @@ export function SafetyScreenFlow({
                 return (
                   <label
                     key={symptom.id}
-                    className={`flex items-start gap-3 rounded-xl border p-3.5 transition-colors cursor-pointer ${
+                    className={`flex items-start gap-3 border-b border-slate-200 px-2 py-3 transition-colors cursor-pointer ${
                       checked
-                        ? "border-amber-400 bg-amber-50/80"
-                        : "border-slate-200 bg-white hover:border-slate-300"
+                        ? "border-l-2 border-l-[#0F766E] bg-[#F9FAFB]"
+                        : "border-transparent bg-white hover:bg-[#F9FAFB]"
                     }`}
                   >
                     <input
@@ -595,7 +595,7 @@ export function SafetyScreenFlow({
                       onChange={() =>
                         toggleSelection(symptom.id, selectedPause, setSelectedPause)
                       }
-                      className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-amber-700"
+                      className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-[#0F766E]"
                     />
                     <span className="text-sm">
                       <span className="block font-semibold text-slate-900">
@@ -611,14 +611,14 @@ export function SafetyScreenFlow({
             </div>
           </fieldset>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-slate-100">
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-slate-200">
             <div className="text-xs text-slate-600">
               Selected: <strong>{selectedUrgent.length}</strong> urgent sign(s),{" "}
               <strong>{selectedPause.length}</strong> pause-level symptom(s).
             </div>
             <button
               type="submit"
-              className="inline-flex items-center gap-2 rounded-lg bg-[#0F5C63] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0B474D] cursor-pointer"
+              className="primary-button inline-flex items-center gap-2 text-sm"
             >
               {s.evaluateButton}
               <ArrowRight className="h-4 w-4" />
@@ -634,15 +634,15 @@ export function SafetyScreenFlow({
 
       {/* Isolated Quick Demo Mode Safety Sandbox — Clearly Labelled, Never Overrides Real Session */}
       {state.demoMode && (
-        <section className="rounded-2xl border border-[#BDDDE0] bg-[#F3F9FA] p-6 space-y-4">
+        <section className="surface-section space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Presentation className="h-4 w-4 text-[#0F5C63]" />
-              <h3 className="font-heading text-base font-bold text-[#0F5C63]">
+              <Presentation className="h-4 w-4 text-slate-500" />
+              <h3 className="font-heading text-base font-semibold text-slate-900">
                 Quick Demo Mode — Sample Safety Scenario Preview
               </h3>
             </div>
-            <span className="rounded-md bg-white border border-[#BDDDE0] px-2 py-0.5 text-[11px] font-semibold text-[#0F5C63]">
+            <span className="text-xs font-medium text-slate-500">
               Sample Scenario Only
             </span>
           </div>
@@ -653,39 +653,39 @@ export function SafetyScreenFlow({
             <button
               type="button"
               onClick={() => runDemoScenario("CONTINUE")}
-              className="rounded-lg border border-emerald-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-50 cursor-pointer"
+              className="secondary-button text-xs"
             >
               Preview CONTINUE
             </button>
             <button
               type="button"
               onClick={() => runDemoScenario("PAUSE")}
-              className="rounded-lg border border-amber-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-50 cursor-pointer"
+              className="secondary-button text-xs"
             >
               Preview PAUSE
             </button>
             <button
               type="button"
               onClick={() => runDemoScenario("URGENT")}
-              className="rounded-lg border border-red-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-red-800 hover:bg-red-50 cursor-pointer"
+              className="secondary-button text-xs"
             >
               Preview URGENT (Priority Override)
             </button>
           </div>
           {demoResult && (
-            <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm space-y-1.5">
+            <div className="neutral-strip text-sm space-y-1.5">
               <p className="font-mono text-xs font-bold uppercase text-slate-600">
                 Sample Outcome: {demoResult.outcome}
               </p>
               <p className="font-semibold text-slate-900">{demoResult.message}</p>
               {demoResult.selectedUrgentIds.length > 0 && (
-                <p className="text-xs text-red-800">
+                <p className="text-xs text-slate-600">
                   Sample urgent flags (overrode pause flags):{" "}
                   {getUrgentLabels(demoResult.selectedUrgentIds).join(", ")}
                 </p>
               )}
               {demoResult.outcome === "PAUSE" && (
-                <p className="text-xs text-amber-900">
+                <p className="text-xs text-slate-600">
                   Sample pause symptoms: {getPauseLabels(demoResult.selectedPauseIds).join(", ")}
                 </p>
               )}

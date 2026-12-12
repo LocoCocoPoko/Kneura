@@ -38,23 +38,23 @@ export function ExerciseDetailClient({
   );
 
   return (
-    <div className="space-y-8 max-w-4xl mx-auto">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <div className="product-page max-w-4xl mx-auto space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/exercises"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-[#0F5C63]"
+          className="text-link inline-flex items-center gap-1.5 text-sm font-medium"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>{ui.backToLibrary}</span>
         </Link>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-xs font-medium text-[#6B7280]">
             {ui.educationalBadge}
           </span>
           {phase2Supported && (
             <Link
               href="/movement-analysis"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#BDDDE0] bg-[#EAF4F5] px-3 py-1 text-xs font-semibold text-[#0F5C63] hover:bg-[#dceeef]"
+              className="secondary-button inline-flex items-center gap-1.5"
             >
               <Camera className="h-3.5 w-3.5" />
               <span>{locale.nav.movementAnalysis}</span>
@@ -64,13 +64,9 @@ export function ExerciseDetailClient({
       </div>
 
       {/* Title & Purpose */}
-      <header className="space-y-3">
-        <h1 className="font-heading text-3xl sm:text-4xl font-bold text-slate-900">
-          {exercise.name}
-        </h1>
-        <p className="text-base text-slate-600 leading-relaxed">
-          {exercise.shortPurpose}
-        </p>
+      <header className="page-header">
+        <h1 className="page-title">{exercise.name}</h1>
+        <p className="page-subtitle">{exercise.shortPurpose}</p>
       </header>
 
       {/* Mandatory Disclaimer */}
@@ -83,79 +79,66 @@ export function ExerciseDetailClient({
       <VoiceGuidancePanel title={ui.voiceSectionTitle} items={voiceItems} />
 
       {/* Visual Demonstration Area */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
+      <section className="surface-section space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-heading text-lg font-bold text-slate-900">
-            {ui.demonstrationHeading}
-          </h2>
-          <span className="font-mono text-xs text-slate-500">
-            {exercise.setupNotes}
-          </span>
+          <h2 className="section-heading">{ui.demonstrationHeading}</h2>
+          <span className="text-xs text-[#6B7280]">{exercise.setupNotes}</span>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-[#F7FAFB] p-4">
+        <div className="neutral-strip">
           <ExerciseDiagram slug={slug} />
         </div>
-        <p className="text-sm text-slate-700 leading-relaxed">
+        <p className="text-sm leading-6 text-[#374151]">
           {exercise.generalContext}
         </p>
       </section>
 
       {/* Educational vs Clinician-Prescribed Distinction */}
-      <section className="rounded-2xl border border-[#BDDDE0] bg-[#F3F9FA] p-6 space-y-2.5">
-        <div className="flex items-center gap-2 text-[#0F5C63]">
-          <Stethoscope className="h-5 w-5" />
-          <h2 className="font-heading text-base font-bold text-slate-900">
-            {ui.distinctionHeading}
-          </h2>
+      <section className="surface-section space-y-3">
+        <div className="flex items-center gap-2">
+          <Stethoscope className="h-5 w-5 text-[#6B7280]" />
+          <h2 className="section-heading">{ui.distinctionHeading}</h2>
         </div>
-        <p className="text-sm text-slate-700 leading-relaxed">
+        <p className="text-sm leading-6 text-[#374151]">
           {exercise.rehabDistinction}
         </p>
-        <p className="text-xs font-medium text-slate-600">
+        <p className="text-xs leading-5 text-[#6B7280]">
           {ui.noPrescriptionNote}
         </p>
       </section>
 
       {/* Step-by-step instructions (always visible without audio) */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 space-y-4">
-        <h2 className="font-heading text-xl font-bold text-slate-900">
-          {ui.stepsHeading}
-        </h2>
+      <section className="surface-section space-y-4">
+        <h2 className="section-heading">{ui.stepsHeading}</h2>
         <ol className="space-y-3">
           {exercise.steps.map((step, index) => (
             <li
               key={step}
-              className="flex items-start gap-3.5 text-sm sm:text-base text-slate-700"
+              className="flex items-start gap-3.5 text-sm leading-6 text-[#374151]"
             >
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EAF4F5] font-mono text-xs font-bold text-[#0F5C63] mt-0.5">
+              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#F3F4F6] font-mono text-xs font-semibold text-[#4B5563]">
                 {index + 1}
               </span>
-              <span className="leading-relaxed">{step}</span>
+              <span>{step}</span>
             </li>
           ))}
         </ol>
       </section>
 
       {/* Common Observable Mistakes & Basic Safety Reminders */}
-      <section className="grid gap-5 md:grid-cols-2">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
-          <div className="flex items-center gap-2 text-amber-800">
-            <AlertCircle className="h-5 w-5" />
-            <h2 className="font-heading text-lg font-bold text-slate-900">
-              {ui.mistakesHeading}
-            </h2>
+      <section className="grid gap-6 md:grid-cols-2">
+        <div className="surface-section space-y-4">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="h-5 w-5 text-[#6B7280]" />
+            <h2 className="section-heading">{ui.mistakesHeading}</h2>
           </div>
-          <div className="space-y-3">
+          <div className="divide-y divide-[#E5E7EB] border-y border-[#E5E7EB]">
             {exercise.commonMistakes.map((item) => (
-              <div
-                key={item.mistake}
-                className="rounded-xl border border-slate-200 bg-[#F7F9FA] p-3.5 space-y-1"
-              >
-                <p className="text-sm font-semibold text-slate-900">
+              <div key={item.mistake} className="space-y-1 py-3">
+                <p className="text-sm font-semibold text-[#111827]">
                   {item.mistake}
                 </p>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  <strong className="text-[#0F5C63]">{ui.cuePrefix}</strong>{" "}
+                <p className="text-sm leading-6 text-[#6B7280]">
+                  <strong className="font-semibold text-[#4B5563]">{ui.cuePrefix}</strong>{" "}
                   {item.cue}
                 </p>
               </div>
@@ -163,17 +146,15 @@ export function ExerciseDetailClient({
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
-          <div className="flex items-center gap-2 text-[#0F5C63]">
-            <CheckCircle2 className="h-5 w-5" />
-            <h2 className="font-heading text-lg font-bold text-slate-900">
-              {ui.safetyRemindersHeading}
-            </h2>
+        <div className="surface-section space-y-4">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="h-5 w-5 text-[#6B7280]" />
+            <h2 className="section-heading">{ui.safetyRemindersHeading}</h2>
           </div>
-          <ul className="space-y-3 text-sm text-slate-700 leading-relaxed">
+          <ul className="space-y-3 text-sm leading-6 text-[#374151]">
             {exercise.safetyReminders.map((reminder) => (
               <li key={reminder} className="flex items-start gap-2.5">
-                <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[#0F5C63] shrink-0" />
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#9CA3AF]" />
                 <span>{reminder}</span>
               </li>
             ))}
@@ -182,18 +163,18 @@ export function ExerciseDetailClient({
       </section>
 
       {/* Pre-session Safety Gate CTA */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 flex flex-wrap items-center justify-between gap-4">
+      <section className="surface-section flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
-          <h2 className="font-heading text-lg font-bold text-slate-900">
+          <h2 className="section-heading">
             {ui.readyHeadingPrefix} {exercise.name}?
           </h2>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm leading-6 text-[#6B7280]">
             {locale.safety.pageSubtitle}
           </p>
         </div>
         <Link
           href={`/safety-screen?exercise=${slug}`}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#0F5C63] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0B474D]"
+          className="primary-button inline-flex items-center gap-2"
         >
           <ShieldCheck className="h-4 w-4" />
           <span>{ui.proceedSafetyGate}</span>

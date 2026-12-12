@@ -68,24 +68,16 @@
 
 ## 4. Visual Design System
 
-- **Design Movement:** Swiss-influenced **Clinical Minimalism** — inspired by modern digital therapeutics and evidence-based orthopaedic patient portals where clarity, emotional calm, and unmistakable safety hierarchy take precedence over visual ornament.
-- **Core Principles:**
-  1. **Calm Authority:** Generous breathing room, crisp hairline borders, and high-contrast ink replace dark neon dashboards or decorative gradients.
-  2. **Equal Four-Pillar Clarity:** Prevention, Movement Analysis, Recovery, and Accessibility share a cohesive architectural cadence rather than feeling like four disjoint apps.
-  3. **Safety Without Ambiguity:** Precautionary screening states use unmistakable semantic surfaces (forest green, clinical amber, high-visibility crimson) paired with explicit iconography and copy.
-  4. **Functional Visuals Only:** Every inline SVG directly illustrates knee anatomy, joint alignment cues, or logged rehabilitation sessions.
-- **Color Philosophy:** Built on warm clinical alabaster (`#F7F9FA`) and pure white cards (`#FFFFFF`) to reduce eye fatigue for patients reading health guidance. Deep Clinical Teal (`#0F5C63`) anchors primary navigation and clinical trust, while restrained muted pillar hues (Sage `#1E6F5C`, Teal `#0F5C63`, Slate Cobalt `#26537C`, Warm Ochre `#8A5A2B`) differentiate the four areas gently.
-- **Layout Paradigm:** Editorial clinical workspace — asymmetric top summary band (status + primary action) paired with a structured 2x2 four-pillar navigation system, persistent top bar with unobtrusive Demo Mode toggle, and single-column readable measure (`max-w-3xl` / `max-w-5xl`) on educational and safety-gate views so patients never scan dense walls of text.
-- **Signature Elements:**
-  1. **Precision Joint-Arc Brand Mark:** Minimal geometric emblem depicting the femur-patella-tibia articulation inside a calm clinical ring.
-  2. **Technical Linework SVG Diagrams:** Uniform 1.75px stroke weight clinical illustrations with teal alignment vectors and soft neutral bone/cartilage fills.
-  3. **Left-Accent Clinical Callout Rails:** 3px semantic left borders for educational disclaimers, clinician-prescribed boundaries, and safety outcomes.
-- **Interaction Philosophy:** Deliberate, low-friction, zero forced onboarding. Every card and control gives clear immediate feedback; high-stakes safety actions (Pause acknowledgement, Clinician contact confirmation, Urgent lock) require explicit intentional steps and never allow accidental bypass.
-- **Animation:** Subtle, utilitarian transitions (`150ms ease-out` color and border shifts only); no decorative bounce, parallax, or pulsing AI effects. Respects `prefers-reduced-motion`.
-- **Typography System:** `Plus Jakarta Sans` for crisp, approachable headings and navigation; `Inter` for clean high-legibility body paragraphs and checklists; `JetBrains Mono` for safety-outcome codes, timestamps, and step indices. Supports an Accessibility "Large Reading Text" toggle.
-- **Brand Essence:** KNEURA is a human-centred knee-health companion that unites injury prevention, transparent movement intelligence, structured recovery education, and accessible care guidance without replacing clinicians. Adjectives: *Calm, Credible, Human-Centred*.
-- **Brand Voice:** Plain, reassuring, evidence-respecting, and honest about boundaries.
-  - Example 1: *"Protect. Understand. Recover. Four connected ways to support knee health alongside professional care."*
-  - Example 2: *"Educational demonstrations only — always follow the plan approved by your physiotherapist."*
-- **Wordmark & Logo:** Geometric knee-joint articulation emblem paired with uppercase `KNEURA` tracked at `0.08em` in Deep Clinical Teal (`#0F5C63`).
-- **Signature Brand Color:** **Deep Clinical Teal** (`#0F5C63`).
+- **Design Movement:** Mobbin-inspired minimalist product design, with compact functional headers and an editorial clinical reading experience rather than a marketing dashboard.
+- **Core Principles:** White canvas and generous whitespace; one consistent hairline hierarchy; equal four-pillar navigation; explicit safety and sample-data boundaries without decorative visual noise.
+- **Color Philosophy:** `#FFFFFF` primary canvas, `#F9FAFB` / `#F3F4F6` neutral surfaces, `#111827` ink, `#6B7280` muted labels, `#E5E7EB` 1px dividers. Clinical teal `#0F766E` is reserved for primary actions and active states. Warning meaning remains explicit in text and icons; broad tinted panels and multicolored pillar badges are removed.
+- **Layout Paradigm:** A 56px sticky single-row header with compact wordmark, single-line centered desktop navigation, segmented EN/Malayalam and Demo controls, and an optional compact demo-stage sub-bar. The homepage has a concise title, one subtitle, current safety status, one primary action, a uniform 2×2 interactive pillar grid, and divider-led guide lists. Sub-pages use left-aligned headings, responsive content grids, and open sections separated by hairlines.
+- **Shared Presentation Layer:** `src/app/globals.css` owns surface and typography tokens and reusable page, section, neutral-strip, button, segmented-control, and metric classes. Components own their semantic layout and retain all state, actions, and localization calls. No blanket overrides of media geometry or hidden controls.
+- **Signature Elements:** Small monochrome knee-joint wordmark, functional anatomy/exercise SVG illustrations, compact segmented controls, and tabular live/recovery numbers.
+- **Interaction Philosophy:** Zero forced onboarding; quiet hover and clear keyboard focus. All camera, sample video, calibration, safety screening, Recovery logging, language, large-text, and voice/read-along controls remain available. Safety acknowledgement, clinician confirmation, and non-bypassable urgent locks are unchanged.
+- **Animation:** Short color and border transitions only, with reduced-motion support. No decorative effects or artificial AI activity.
+- **Typography System:** `Inter` for headings, navigation, and readable body text; restrained `JetBrains Mono` and tabular numerals for clocks, angles, repetitions, and charts. Malayalam labels wrap naturally in content but not in desktop navigation; large-text mode remains supported.
+- **Brand Essence:** A calm, precise, human-centred knee-health workspace complementing professional clinical care.
+- **Brand Voice:** Concise, plain-language, and honest. "Protect. Understand. Recover." and "Educational demonstrations only — follow your clinician-approved plan."
+- **Wordmark & Logo:** Small outlined joint emblem paired with uppercase KNEURA in primary ink; existing platform branding metadata is retained.
+- **Protected Functional Boundary:** This redesign does not modify `src/lib/pose/*`, `src/lib/safety.ts`, `src/lib/storage/*`, `src/lib/speech/*`, or `src/locales/*`. MediaPipe inference/rendering, safety rules, storage isolation, speech fallbacks, and locale data remain intact.

@@ -38,29 +38,21 @@ export function RecoveryCharts({
   const recentPain = [...painLogs].slice(0, 7).reverse();
 
   return (
-    <div className="space-y-4">
-      <div className="grid gap-5 lg:grid-cols-2">
+    <div className="space-y-6">
+      <div className="grid gap-x-8 gap-y-8 lg:grid-cols-2">
         {/* Chart 1: Sessions Over Time (Duration & Completion Status) */}
-        <div className="rounded-xl border border-slate-200 bg-[#F7F9FA] p-4 space-y-3">
+        <div className="space-y-3 border-t border-[#E5E7EB] pt-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-heading text-sm font-bold text-slate-900">
-              {ui.chartSessionsTitle}
-            </h3>
-            {isSample && (
-              <span className="rounded bg-amber-100 border border-amber-300 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-900">
-                SAMPLE
-              </span>
-            )}
+            <h3 className="section-heading">{ui.chartSessionsTitle}</h3>
+            {isSample && <span className="text-[10px] font-medium uppercase tracking-wide text-[#6B7280]">Sample</span>}
           </div>
 
           {recentSessions.length === 0 ? (
-            <p className="py-10 text-center text-xs text-slate-500">
-              {ui.emptySessions}
-            </p>
+            <p className="py-10 text-center text-xs text-[#6B7280]">{ui.emptySessions}</p>
           ) : (
             <svg
               viewBox="0 0 420 175"
-              className="w-full h-auto"
+              className="h-auto w-full"
               role="img"
               aria-label={ui.chartSessionsTitle}
             >
@@ -74,14 +66,14 @@ export function RecoveryCharts({
                       y1={y}
                       x2={406}
                       y2={y}
-                      stroke="#E2E8F0"
+                      stroke="#E5E7EB"
                       strokeDasharray={ratio === 0 ? undefined : "3 3"}
                     />
                     <text
                       x={32}
                       y={y + 4}
                       textAnchor="end"
-                      className="fill-slate-500 text-[10px] font-mono"
+                      className="fill-[#6B7280] text-[10px] font-mono"
                     >
                       {val}m
                     </text>
@@ -98,7 +90,7 @@ export function RecoveryCharts({
                   (session.durationMinutes / maxDuration) * 105
                 );
                 const y = 135 - barHeight;
-                const fill = session.completed ? "#0F5C63" : "#D97706";
+                const fill = session.completed ? "#4B5563" : "#D1D5DB";
 
                 return (
                   <g key={session.id}>
@@ -107,15 +99,17 @@ export function RecoveryCharts({
                       y={y}
                       width={barWidth}
                       height={barHeight}
-                      rx={5}
+                      rx={3}
                       fill={fill}
-                      opacity={0.9}
+                      stroke={session.completed ? "#374151" : "#6B7280"}
+                      strokeWidth={session.completed ? 0.5 : 1.25}
+                      strokeDasharray={session.completed ? undefined : "3 2"}
                     />
                     <text
                       x={x + barWidth / 2}
                       y={y - 5}
                       textAnchor="middle"
-                      className="fill-slate-800 text-[10px] font-mono font-semibold"
+                      className="fill-[#374151] text-[10px] font-mono font-semibold"
                     >
                       {session.repetitions !== undefined
                         ? `${session.repetitions}r`
@@ -125,7 +119,7 @@ export function RecoveryCharts({
                       x={x + barWidth / 2}
                       y={152}
                       textAnchor="middle"
-                      className="fill-slate-600 text-[10px]"
+                      className="fill-[#6B7280] text-[10px]"
                     >
                       {formatShortDate(session.completedAt)}
                     </text>
@@ -134,39 +128,31 @@ export function RecoveryCharts({
               })}
             </svg>
           )}
-          <div className="flex flex-wrap items-center gap-4 text-[11px] text-slate-600">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-xs bg-[#0F5C63]" />
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] text-[#4B5563]">
+            <span className="inline-flex items-center gap-2">
+              <span className="h-2.5 w-2.5 rounded-[2px] border border-[#374151] bg-[#4B5563]" aria-hidden="true" />
               {ui.completedOption}
             </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-xs bg-amber-600" />
+            <span className="inline-flex items-center gap-2">
+              <span className="h-2.5 w-2.5 rounded-[2px] border border-dashed border-[#6B7280] bg-[#D1D5DB]" aria-hidden="true" />
               {ui.notCompletedOption}
             </span>
           </div>
         </div>
 
         {/* Chart 2: Self-Reported Pain Over Time (0-10) */}
-        <div className="rounded-xl border border-slate-200 bg-[#F7F9FA] p-4 space-y-3">
+        <div className="space-y-3 border-t border-[#E5E7EB] pt-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-heading text-sm font-bold text-slate-900">
-              {ui.chartPainTitle}
-            </h3>
-            {isSample && (
-              <span className="rounded bg-amber-100 border border-amber-300 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-900">
-                SAMPLE
-              </span>
-            )}
+            <h3 className="section-heading">{ui.chartPainTitle}</h3>
+            {isSample && <span className="text-[10px] font-medium uppercase tracking-wide text-[#6B7280]">Sample</span>}
           </div>
 
           {recentPain.length === 0 ? (
-            <p className="py-10 text-center text-xs text-slate-500">
-              {ui.emptyPain}
-            </p>
+            <p className="py-10 text-center text-xs text-[#6B7280]">{ui.emptyPain}</p>
           ) : (
             <svg
               viewBox="0 0 420 175"
-              className="w-full h-auto"
+              className="h-auto w-full"
               role="img"
               aria-label={ui.chartPainTitle}
             >
@@ -179,14 +165,14 @@ export function RecoveryCharts({
                       y1={y}
                       x2={406}
                       y2={y}
-                      stroke="#E2E8F0"
+                      stroke="#E5E7EB"
                       strokeDasharray={val === 0 ? undefined : "3 3"}
                     />
                     <text
                       x={30}
                       y={y + 4}
                       textAnchor="end"
-                      className="fill-slate-500 text-[10px] font-mono"
+                      className="fill-[#6B7280] text-[10px] font-mono"
                     >
                       {val}
                     </text>
@@ -198,7 +184,7 @@ export function RecoveryCharts({
               {recentPain.length > 1 && (
                 <polyline
                   fill="none"
-                  stroke="#26537C"
+                  stroke="#6B7280"
                   strokeWidth={2.5}
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -229,14 +215,14 @@ export function RecoveryCharts({
                       cy={y}
                       r={5}
                       fill="#FFFFFF"
-                      stroke="#26537C"
+                      stroke="#4B5563"
                       strokeWidth={2.5}
                     />
                     <text
                       x={x}
                       y={y - 10}
                       textAnchor="middle"
-                      className="fill-slate-800 text-[10px] font-mono font-bold"
+                      className="fill-[#374151] text-[10px] font-mono font-bold"
                     >
                       {entry.score}/10
                     </text>
@@ -244,7 +230,7 @@ export function RecoveryCharts({
                       x={x}
                       y={152}
                       textAnchor="middle"
-                      className="fill-slate-600 text-[10px]"
+                      className="fill-[#6B7280] text-[10px]"
                     >
                       {formatShortDate(entry.recordedAt)}
                     </text>
@@ -253,12 +239,12 @@ export function RecoveryCharts({
               })}
             </svg>
           )}
-          <p className="text-[11px] text-slate-500">{ui.painDisclaimer}</p>
+          <p className="text-[11px] leading-relaxed text-[#6B7280]">{ui.painDisclaimer}</p>
         </div>
       </div>
 
       {/* Mandatory non-clinical chart disclaimer */}
-      <p className="text-xs text-slate-500">{ui.noMedicalScoreNotice}</p>
+      <p className="border-t border-[#E5E7EB] pt-4 text-xs leading-relaxed text-[#6B7280]">{ui.noMedicalScoreNotice}</p>
     </div>
   );
 }

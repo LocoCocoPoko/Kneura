@@ -51,35 +51,35 @@ export function SessionSummaryCard({
 
   return (
     <section
-      className="rounded-2xl border border-[#BDDDE0] bg-white p-6 space-y-5 shadow-xs"
+      className="surface-section space-y-5"
       aria-label="Movement session summary"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EAF4F5] px-2.5 py-0.5 text-xs font-semibold text-[#0F5C63]">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600">
               <CheckCircle2 className="h-3.5 w-3.5" />
               Session Summary
             </span>
             {summary.mode === "sample-video" && (
-              <span className="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 font-mono text-[11px] font-bold text-amber-800">
+              <span className="font-mono text-[11px] font-semibold text-slate-600">
                 SAMPLE VIDEO DEMO
               </span>
             )}
             {summary.delegateUsed && (
-              <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] text-slate-600">
+              <span className="font-mono text-[11px] text-slate-500">
                 MediaPipe {summary.delegateUsed}
               </span>
             )}
           </div>
-          <h3 className="font-heading text-xl font-bold text-slate-900">
+          <h3 className="section-heading">
             Sit-to-Stand Session Overview
           </h3>
         </div>
         <button
           type="button"
           onClick={onDismissAndReset}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+          className="secondary-button text-xs"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           New Session
@@ -87,24 +87,24 @@ export function SessionSummaryCard({
       </div>
 
       {/* Primary non-scored metrics */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-[#F7F9FA] p-3.5">
+      <div className="metric-grid grid-cols-2 sm:grid-cols-4">
+        <div className="metric-cell p-3.5">
           <p className="text-xs font-medium text-slate-500">Total Repetitions</p>
-          <p className="mt-1 font-mono text-2xl font-bold text-slate-900">
+          <p className="mt-1 font-mono tabular-nums text-2xl font-bold text-slate-900">
             {summary.totalRepetitions}
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-[#F7F9FA] p-3.5">
+        <div className="metric-cell p-3.5">
           <p className="text-xs font-medium text-slate-500">Session Duration</p>
-          <p className="mt-1 font-mono text-2xl font-bold text-slate-900">
+          <p className="mt-1 font-mono tabular-nums text-2xl font-bold text-slate-900">
             {formatDuration(summary.durationMs)}
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-[#F7F9FA] p-3.5">
+        <div className="metric-cell p-3.5">
           <p className="text-xs font-medium text-slate-500">Avg. Detected Knee Angle</p>
-          <p className="mt-1 font-mono text-2xl font-bold text-slate-900">
+          <p className="mt-1 font-mono tabular-nums text-2xl font-bold text-slate-900">
             {summary.averageKneeAngle !== null ? `${summary.averageKneeAngle}°` : "—"}
           </p>
           <p className="mt-0.5 text-[11px] text-slate-500">
@@ -114,9 +114,9 @@ export function SessionSummaryCard({
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-[#F7F9FA] p-3.5">
+        <div className="metric-cell p-3.5">
           <p className="text-xs font-medium text-slate-500">Low-Confidence Frames</p>
-          <p className="mt-1 font-mono text-2xl font-bold text-slate-900">
+          <p className="mt-1 font-mono tabular-nums text-2xl font-bold text-slate-900">
             {summary.lowConfidenceFrames}
           </p>
           <p className="mt-0.5 text-[11px] text-slate-500">
@@ -128,20 +128,20 @@ export function SessionSummaryCard({
       {/* Time in each detected movement state */}
       <div className="space-y-2.5">
         <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-          <Clock className="h-3.5 w-3.5 text-[#0F5C63]" />
+          <Clock className="h-3.5 w-3.5 text-slate-500" />
           <span>Time Spent in Detected Movement States</span>
         </div>
         {summary.hasReliableStateDurations ? (
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+          <div className="metric-grid grid-cols-2 sm:grid-cols-5">
             {statesOrder.map((st) => (
               <div
                 key={st}
-                className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2"
+                className="metric-cell px-3 py-2"
               >
                 <p className="text-[11px] font-medium text-slate-500 truncate">
                   {STATE_LABELS[st]}
                 </p>
-                <p className="font-mono text-sm font-bold text-slate-900">
+                <p className="font-mono tabular-nums text-sm font-bold text-slate-900">
                   {formatSeconds(summary.stateDurationsMs[st])}
                 </p>
               </div>
@@ -157,7 +157,7 @@ export function SessionSummaryCard({
       {/* Observable movement cues triggered */}
       <div className="space-y-2">
         <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-          <Layers className="h-3.5 w-3.5 text-[#0F5C63]" />
+          <Layers className="h-3.5 w-3.5 text-slate-500" />
           <span>Observable Movement Cues Triggered</span>
         </div>
         {summary.triggeredCues.length > 0 ? (
@@ -165,10 +165,10 @@ export function SessionSummaryCard({
             {summary.triggeredCues.map((cue) => (
               <li
                 key={cue.id}
-                className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-[#F7F9FA] px-3 py-2 text-xs text-slate-700"
+                className="flex items-center justify-between gap-3 border-b border-slate-200 px-1 py-2 text-xs text-slate-700"
               >
                 <span>{cue.message}</span>
-                <span className="shrink-0 rounded-md bg-white border border-slate-200 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-600">
+                <span className="shrink-0 font-mono tabular-nums text-[11px] font-semibold text-slate-600">
                   {cue.count}x
                 </span>
               </li>
@@ -181,8 +181,8 @@ export function SessionSummaryCard({
 
       {/* Optional Recovery log action for live camera sessions when Safety Gate is CONTINUE */}
       {(summary.mode === "sample-video" || canLogToRecovery) && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3">
-          <p className="text-xs text-emerald-900">
+        <div className="neutral-strip flex flex-wrap items-center justify-between gap-3">
+          <p className="text-xs text-slate-600">
             {summary.mode === "sample-video"
               ? "Sample Video Demo session: saving adds this entry to your isolated Sample Recovery Data without affecting personal records."
               : "Your pre-session safety screening is active (CONTINUE). Save this completed session with its detected repetition count to your Recovery Log."}
@@ -193,7 +193,7 @@ export function SessionSummaryCard({
               data-testid="save-session-recovery-btn"
               disabled={loggedToRecovery}
               onClick={onLogToRecovery}
-              className="rounded-lg bg-[#0F5C63] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0B474D] disabled:opacity-60 cursor-pointer"
+              className="primary-button text-xs disabled:opacity-60"
             >
               {loggedToRecovery
                 ? locale.movement.savedToRecoveryButton
@@ -202,7 +202,7 @@ export function SessionSummaryCard({
             {loggedToRecovery && (
               <Link
                 href="/recovery"
-                className="rounded-lg border border-emerald-300 bg-white px-3 py-2 text-xs font-semibold text-emerald-900 hover:bg-emerald-50"
+                className="secondary-button text-xs"
               >
                 {locale.nav.recovery} →
               </Link>
@@ -212,7 +212,7 @@ export function SessionSummaryCard({
       )}
 
       {/* Mandatory non-clinical notice */}
-      <div className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-600 leading-relaxed">
+      <div className="neutral-strip flex items-start gap-2.5 text-xs leading-relaxed">
         <Info className="h-4 w-4 shrink-0 text-slate-500 mt-0.5" />
         <p>
           <strong>Not a clinical assessment:</strong> These figures reflect experimental, browser-based landmark observations only. They do not represent a medical score, measure tissue healing, or imply that higher values indicate better recovery. Share questions with your physiotherapist or treating clinician.

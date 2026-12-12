@@ -2,13 +2,34 @@
 
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-heading: var(--font-plus-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-heading: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  --color-slate-50: #f9fafb;
+  --color-slate-100: #f3f4f6;
+  --color-slate-200: #e5e7eb;
+  --color-slate-300: #d1d5db;
+  --color-slate-400: #9ca3af;
+  --color-slate-500: #6b7280;
+  --color-slate-600: #4b5563;
+  --color-slate-700: #374151;
+  --color-slate-800: #1f2937;
+  --color-slate-900: #111827;
+}
+
+:root {
+  --kneura-canvas: #ffffff;
+  --kneura-surface: #f9fafb;
+  --kneura-surface-strong: #f3f4f6;
+  --kneura-ink: #111827;
+  --kneura-muted: #6b7280;
+  --kneura-line: #e5e7eb;
+  --kneura-accent: #0f766e;
 }
 
 html {
   font-size: 16px;
   scroll-behavior: smooth;
+  scroll-padding-top: 72px;
 }
 
 html[data-kneura-large-text="true"] {
@@ -16,8 +37,8 @@ html[data-kneura-large-text="true"] {
 }
 
 body {
-  background-color: #f7f9fa;
-  color: #0f172a;
+  background: var(--kneura-canvas);
+  color: var(--kneura-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -25,6 +46,104 @@ body {
 
 .font-heading {
   font-family: var(--font-heading);
+}
+
+button:not(:disabled), a, summary {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--kneura-accent);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: #e5e7eb;
+  color: #111827;
+}
+
+@layer components {
+  .product-page {
+    @apply space-y-8;
+  }
+
+  .page-header {
+    @apply space-y-2 border-b border-slate-200 pb-6;
+  }
+
+  .page-title {
+    @apply font-heading text-2xl sm:text-[28px] font-semibold tracking-tight text-slate-900;
+    line-height: 1.3;
+  }
+
+  .page-subtitle {
+    @apply text-sm leading-relaxed text-slate-500;
+    max-width: 70ch;
+  }
+
+  .section-heading {
+    @apply font-heading text-base font-semibold tracking-tight text-slate-900;
+  }
+
+  .surface-section {
+    @apply border-t border-slate-200 py-6;
+  }
+
+  .neutral-strip {
+    @apply rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-relaxed text-slate-600;
+  }
+
+  .primary-button {
+    @apply inline-flex items-center justify-center gap-2 rounded-md border px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+    border-color: var(--kneura-accent);
+    background: var(--kneura-accent);
+    color: white;
+  }
+
+  .primary-button:hover:not(:disabled) {
+    background: #115e59;
+    border-color: #115e59;
+  }
+
+  .secondary-button {
+    @apply inline-flex items-center justify-center gap-2 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .text-link {
+    @apply inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 underline-offset-4 transition-colors hover:text-slate-900 hover:underline;
+  }
+
+  .segmented-control {
+    @apply inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5;
+  }
+
+  .metric-grid {
+    @apply grid gap-0 border-y border-slate-200;
+  }
+
+  .metric-cell {
+    @apply min-w-0 px-5 py-5 tabular-nums;
+  }
+
+  .guide-grid {
+    @apply grid gap-0 border-y border-slate-200;
+  }
+
+  .guide-tile {
+    @apply bg-white p-6 transition-colors hover:bg-slate-50;
+  }
+}
+
+.kneura-main :where(.font-mono, input[type="number"], svg text) {
+  font-variant-numeric: tabular-nums;
+}
+
+.kneura-main :where(h1, h2, h3) {
+  text-wrap: balance;
+}
+
+.kneura-main :where(p, li) {
+  overflow-wrap: anywhere;
 }
 
 @media (prefers-reduced-motion: reduce) {
