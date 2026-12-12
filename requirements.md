@@ -1,0 +1,67 @@
+# KNEURA — Prompt 1 Requirements
+
+## 1. Product Identity
+- **Name:** KNEURA (Knee Neural Understanding & Rehabilitation Assistant)
+- **Tagline:** Protect. Understand. Recover.
+- **Four Equal Pillars:** Prevention, Movement Analysis (Intelligence), Recovery, Accessibility.
+- **Positioning:** Practical, human-centred assistive knee-health platform complementing professional clinical care. Must not be framed solely as physiotherapy or financial accessibility.
+
+## 2. Core Functional Requirements
+
+### A. Unified Four-Pillar Dashboard (`/`)
+- Four clearly distinguishable, cohesive sections with meaningful descriptions and working navigation:
+  1. **Prevention (`/prevention`):** Knee warm-ups, strengthening & mobility, stability & balance, sport-specific preparation (especially recreational football), injury-prevention education.
+  2. **Movement Analysis (`/movement-analysis`):** Introduces camera-based movement analysis, provides clear entry point to upcoming Sit-to-Stand analysis (Prompt 2), states explicitly that automated analysis is limited to supported movements. No fake AI or pose estimation in Prompt 1.
+  3. **Recovery (`/recovery`):** Entry points to injury education, exercise guidance, rehabilitation session tracking, and progress history.
+  4. **Accessibility (`/accessibility`):** Language selection placeholder, plain-language medical information, voice guidance entry point (upcoming Prompt 3), and affordable rehabilitation resource information.
+
+### B. Injury Education (`/injuries`, `/injuries/[slug]`)
+- Dedicated pages for:
+  1. Patellar Dislocation (`patellar-dislocation`)
+  2. ACL Injuries (`acl-injuries`)
+  3. Meniscus Tears (`meniscus-tears`)
+- Each page includes: custom inline SVG anatomy diagram, what the injury generally means, basic anatomy & explanation, commonly reported symptoms, why professional assessment matters, general treatment & rehabilitation pathways, and questions to ask a healthcare professional.
+- Clearly labelled as educational. Concise, plain language.
+- **Strict Prohibitions:** Never diagnose, never infer an injury from symptoms, never recommend individual treatment, never tell users to avoid MRI/surgery/care, never present material as an individual medical prescription.
+
+### C. Exercise Guidance Library (`/exercises`, `/exercises/[slug]`)
+- Dedicated pages for:
+  1. Sit-to-Stand (`sit-to-stand`)
+  2. Heel Raises (`heel-raises`)
+  3. Mini Squats (`mini-squats`)
+- Each page includes: name, general knee-health/rehabilitation purpose, custom inline SVG demonstration area, step-by-step instructions, common observable technique mistakes, basic safety reminders, and clear distinction between general educational exercises and clinician-prescribed rehabilitation.
+- **Mandatory Verbatim Disclaimer:**
+  > "These demonstrations are educational. Follow exercises and repetitions prescribed or approved by your healthcare professional. An exercise being available in KNEURA does not mean it is appropriate for every knee condition."
+- **Strict Prohibition:** Do not independently prescribe sets, repetitions, progression, or recovery timelines.
+
+### D. Three-Outcome Safety Screening Gate (`/safety-screen` + pre-session flow)
+- Appears before starting any exercise session.
+- **Strict Priority Order:** `URGENT MEDICAL ASSESSMENT` > `PAUSE` > `CONTINUE`.
+- **1. CONTINUE** (no urgent or pause symptoms selected):
+  - Verbatim message: `"No concerning symptoms were selected. You may continue with your clinician-approved exercise plan. This screening cannot confirm that exercising is medically safe."`
+  - Permits starting the clinician-approved exercise session and logging completion.
+- **2. PAUSE** (no urgent symptoms, >=1 pause-level symptom selected):
+  - Verbatim message: `"Stop for today. Please contact your physiotherapist before your next session."`
+  - Blocks the exercise session; requires explicit acknowledgement of the warning AND explicit confirmation of contacting the treating clinician before accessing the next session.
+- **3. URGENT MEDICAL ASSESSMENT** (>=1 urgent warning sign selected):
+  - Must include all six warning signs:
+    1. Inability to bear weight
+    2. Locked knee
+    3. Rapid or significant knee swelling
+    4. Calf pain accompanied by swelling or warmth
+    5. Fever with a hot, swollen knee
+    6. New numbness or loss of sensation
+  - Verbatim prominent instruction: `"Stop exercising and seek urgent medical assessment."`
+  - Immediately prevents session start, lists selected warning signs, provides **no exercise override**, and preserves urgent status for the current user session across refreshes.
+- Precautionary disclaimer clearly notes this is not a diagnosis, validated triage system, or substitute for professional medical advice and requires qualified clinical review before real-world clinical use.
+
+### E. Quick Demo Mode
+- Subtle toggle in the application header; zero forced onboarding; no accounts.
+- Enables instant pitch navigation to Dashboard, Injury Education, Exercise Library, Movement Analysis, Recovery, and Accessibility (plus Prevention).
+- Provides clearly labelled, isolated sample demonstration data with an obvious reset control.
+- **Safety Isolation Invariant:** Must NOT override an urgent safety warning on a real user session or bypass the safety gate when starting an actual exercise session. Includes a separate clearly labelled sample scenario sandbox for demonstrating screening outcomes.
+
+### F. Persistence & Storage Abstraction
+- Typed, versioned `localStorage` persistence (`kneura.state.v1`) via reusable `StorageAdapter` interface (`read`, `write`, `update`, `reset`).
+- Persists Quick Demo Mode setting, safety-screen state, selected navigation section, exercise session records, and basic user preferences.
+- Safe during SSR (never touches `localStorage` on server), recovers gracefully from missing or corrupted values, avoids storing unnecessary sensitive medical data, and isolates demo data from real user data.

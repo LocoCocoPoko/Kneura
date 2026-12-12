@@ -1,0 +1,14 @@
+{
+  "routes": [
+    { "path": "/", "title": "KNEURA Dashboard" },
+    { "path": "/prevention", "title": "Prevention" },
+    { "path": "/movement-analysis", "title": "Movement Analysis" },
+    { "path": "/injuries", "title": "Injury Education" },
+    { "path": "/injuries/:slug", "title": "Injury Guide" },
+    { "path": "/exercises", "title": "Exercise Library" },
+    { "path": "/exercises/:slug", "title": "Exercise Guidance" },
+    { "path": "/safety-screen", "title": "Safety Screening Gate" },
+    { "path": "/recovery", "title": "Recovery & Progress" },
+    { "path": "/accessibility", "title": "Accessibility & Resources" }
+  ]
+}
