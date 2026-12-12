@@ -72,7 +72,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <BrandMark compact light={isHome} />
           </Link>
 
-          <nav aria-label="Primary navigation" className="desktop-nav hidden min-w-0 flex-1 items-center justify-center gap-0 xl:flex">
+          <nav aria-label="Primary navigation" className="desktop-nav hidden min-w-0 flex-1 items-center justify-center gap-2 xl:flex">
             {primaryNav.map((item) => {
               const active = isRouteActive(pathname, item.href);
               const colors = isHome

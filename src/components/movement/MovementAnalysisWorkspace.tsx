@@ -13,11 +13,14 @@ import {
   Lock,
   Pause,
   Play,
+  Repeat2,
   RotateCcw,
+  ScanLine,
   ShieldAlert,
   ShieldCheck,
   Sliders,
   Square,
+  Timer,
   Upload,
 } from "lucide-react";
 import { useKneura } from "@/context/KneuraProvider";
@@ -890,20 +893,20 @@ export function MovementAnalysisWorkspace() {
           <div
             role="tablist"
             aria-label="Movement analysis input mode"
-            className="segmented-control"
+            className="inline-flex w-full max-w-full gap-1 rounded-full bg-slate-200/80 p-1 sm:w-fit"
           >
             <button
               type="button"
               role="tab"
               aria-selected={mode === "live-camera"}
               onClick={() => handleSwitchMode("live-camera")}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full px-3 py-2 text-xs font-semibold transition-colors sm:w-fit sm:flex-none sm:whitespace-nowrap sm:px-4 sm:text-sm ${
                 mode === "live-camera"
-                  ? "bg-[#0F766E] text-white"
+                  ? "bg-[#0F766E] text-white shadow-sm"
                   : "text-slate-700 hover:text-slate-900"
               }`}
             >
-              <Camera className="h-4 w-4" />
+              <Camera className="h-4 w-4 shrink-0" />
               <span>{locale.movement.liveCameraMode}</span>
             </button>
             <button
@@ -911,13 +914,13 @@ export function MovementAnalysisWorkspace() {
               role="tab"
               aria-selected={mode === "sample-video"}
               onClick={() => handleSwitchMode("sample-video")}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full px-3 py-2 text-xs font-semibold transition-colors sm:w-fit sm:flex-none sm:whitespace-nowrap sm:px-4 sm:text-sm ${
                 mode === "sample-video"
-                  ? "bg-[#0F766E] text-white"
+                  ? "bg-[#0F766E] text-white shadow-sm"
                   : "text-slate-700 hover:text-slate-900"
               }`}
             >
-              <Film className="h-4 w-4" />
+              <Film className="h-4 w-4 shrink-0" />
               <span>{locale.movement.sampleVideoMode}</span>
             </button>
           </div>
@@ -1191,14 +1194,17 @@ export function MovementAnalysisWorkspace() {
           {/* Right: Live Telemetry, State Machine, Joint Angles & Observable Feedback */}
           <div className="lg:col-span-5 space-y-4">
             {/* Rep Counter & Duration */}
-            <div className="metric-grid grid-cols-2 gap-3">
-              <div className="metric-cell p-4">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  Repetitions
-                </p>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="min-w-0 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
+                <div className="flex flex-col items-start gap-2.5 sm:flex-row sm:items-center">
+                  <span aria-hidden="true" className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-[#0F766E]"><Repeat2 className="h-4 w-4" /></span>
+                  <p className="min-w-0 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    Repetitions
+                  </p>
+                </div>
                 <p
                   data-testid="rep-counter"
-                  className="mt-1 font-mono tabular-nums text-4xl font-bold text-slate-900"
+                  className="mt-3 font-mono tabular-nums text-4xl font-bold text-slate-900"
                 >
                   {snapshot.repetitions}
                 </p>
@@ -1207,11 +1213,14 @@ export function MovementAnalysisWorkspace() {
                 </p>
               </div>
 
-              <div className="metric-cell p-4">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  Session Duration
-                </p>
-                <p className="mt-1 font-mono tabular-nums text-3xl font-bold text-slate-900">
+              <div className="min-w-0 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
+                <div className="flex flex-col items-start gap-2.5 sm:flex-row sm:items-center">
+                  <span aria-hidden="true" className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700"><Timer className="h-4 w-4" /></span>
+                  <p className="min-w-0 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    Session Duration
+                  </p>
+                </div>
+                <p className="mt-3 font-mono tabular-nums text-3xl font-bold text-slate-900">
                   {formatClock(durationMs)}
                 </p>
                 <p className="mt-0.5 text-[11px] text-slate-500">
@@ -1224,11 +1233,14 @@ export function MovementAnalysisWorkspace() {
             </div>
 
             {/* Current Movement State */}
-            <div className="border-t border-slate-200 pt-4 space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  Current Movement State
-                </span>
+            <div className="space-y-3 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2.5">
+                  <span aria-hidden="true" className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-700"><Activity className="h-4 w-4" /></span>
+                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    Current Movement State
+                  </span>
+                </div>
                 <span
                   data-testid="movement-state"
                   className="font-mono text-xs font-bold text-[#0F766E]"
@@ -1242,7 +1254,7 @@ export function MovementAnalysisWorkspace() {
                   return (
                     <div
                       key={item.id}
-                      className={`px-1.5 py-1.5 text-center text-[11px] font-semibold transition-colors ${
+                      className={`rounded-lg px-1.5 py-1.5 text-center text-[11px] font-semibold transition-colors ${
                         active
                           ? "bg-[#0F766E] text-white"
                           : "bg-slate-100 text-slate-500"
@@ -1256,11 +1268,14 @@ export function MovementAnalysisWorkspace() {
             </div>
 
             {/* Detected Joint Angles */}
-            <div className="border-t border-slate-200 pt-4 space-y-2.5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  Detected Joint Angles
-                </span>
+            <div className="space-y-3 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2.5">
+                  <span aria-hidden="true" className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-cyan-50 text-cyan-700"><ScanLine className="h-4 w-4" /></span>
+                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    Detected Joint Angles
+                  </span>
+                </div>
                 <span className="font-mono text-[11px] text-slate-500">
                   {angles?.reliable
                     ? `Active side: ${angles.activeSide.toUpperCase()}`
@@ -1268,8 +1283,8 @@ export function MovementAnalysisWorkspace() {
                 </span>
               </div>
 
-              <div className="metric-grid grid-cols-2 gap-2.5">
-                <div className="metric-cell px-3 py-2">
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="min-w-0 rounded-lg bg-slate-50 px-3 py-2">
                   <p className="text-[11px] text-slate-500">Knee (Hip-Knee-Ankle)</p>
                   <p
                     data-testid="knee-angle"
@@ -1281,7 +1296,7 @@ export function MovementAnalysisWorkspace() {
                   </p>
                 </div>
 
-                <div className="metric-cell px-3 py-2">
+                <div className="min-w-0 rounded-lg bg-slate-50 px-3 py-2">
                   <p className="text-[11px] text-slate-500">Hip (Shoulder-Hip-Knee)</p>
                   <p className="font-mono tabular-nums text-lg font-bold text-slate-900">
                     {angles?.reliable && angles.hipAngle !== null
@@ -1290,7 +1305,7 @@ export function MovementAnalysisWorkspace() {
                   </p>
                 </div>
 
-                <div className="metric-cell px-3 py-2">
+                <div className="min-w-0 rounded-lg bg-slate-50 px-3 py-2">
                   <p className="text-[11px] text-slate-500">Ankle (Knee-Ankle-Foot)</p>
                   <p className="font-mono tabular-nums text-lg font-bold text-slate-900">
                     {angles?.reliable && angles.ankleAngle !== null
@@ -1299,7 +1314,7 @@ export function MovementAnalysisWorkspace() {
                   </p>
                 </div>
 
-                <div className="metric-cell px-3 py-2">
+                <div className="min-w-0 rounded-lg bg-slate-50 px-3 py-2">
                   <p className="text-[11px] text-slate-500">Trunk Lean (vs. Vertical)</p>
                   <p className="font-mono tabular-nums text-lg font-bold text-slate-900">
                     {angles?.reliable && angles.trunkLeanAngle !== null
