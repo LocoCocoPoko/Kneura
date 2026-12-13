@@ -10,9 +10,9 @@ interface RecoveryChartsProps {
   isSample: boolean;
 }
 
-function formatShortDate(iso: string): string {
+function formatShortDate(iso: string, localeCode: string): string {
   try {
-    return new Date(iso).toLocaleDateString("en-GB", {
+    return new Date(iso).toLocaleDateString(localeCode, {
       day: "numeric",
       month: "short",
     });
@@ -44,7 +44,11 @@ export function RecoveryCharts({
         <article className="space-y-3 rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="section-heading">{ui.chartSessionsTitle}</h3>
-            {isSample && <span className="text-[10px] font-medium uppercase tracking-wide text-[#6B7280]">Sample</span>}
+            {isSample && (
+              <span className="text-[10px] font-medium uppercase tracking-wide text-[#6B7280]">
+                {ui.sampleBadge}
+              </span>
+            )}
           </div>
 
           {recentSessions.length === 0 ? (
@@ -75,7 +79,7 @@ export function RecoveryCharts({
                       textAnchor="end"
                       className="fill-[#6B7280] text-[10px] font-mono"
                     >
-                      {val}m
+                      {val}{ui.minuteUnitShort}
                     </text>
                   </g>
                 );
@@ -112,8 +116,8 @@ export function RecoveryCharts({
                       className="fill-[#374151] text-[10px] font-mono font-semibold"
                     >
                       {session.repetitions !== undefined
-                        ? `${session.repetitions}r`
-                        : `${session.durationMinutes}m`}
+                        ? `${session.repetitions}${ui.repetitionUnitShort}`
+                        : `${session.durationMinutes}${ui.minuteUnitShort}`}
                     </text>
                     <text
                       x={x + barWidth / 2}
@@ -121,7 +125,7 @@ export function RecoveryCharts({
                       textAnchor="middle"
                       className="fill-[#6B7280] text-[10px]"
                     >
-                      {formatShortDate(session.completedAt)}
+                      {formatShortDate(session.completedAt, locale.code)}
                     </text>
                   </g>
                 );
@@ -144,7 +148,11 @@ export function RecoveryCharts({
         <article className="space-y-3 rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="section-heading">{ui.chartPainTitle}</h3>
-            {isSample && <span className="text-[10px] font-medium uppercase tracking-wide text-[#6B7280]">Sample</span>}
+            {isSample && (
+              <span className="text-[10px] font-medium uppercase tracking-wide text-[#6B7280]">
+                {ui.sampleBadge}
+              </span>
+            )}
           </div>
 
           {recentPain.length === 0 ? (
@@ -232,7 +240,7 @@ export function RecoveryCharts({
                       textAnchor="middle"
                       className="fill-[#6B7280] text-[10px]"
                     >
-                      {formatShortDate(entry.recordedAt)}
+                      {formatShortDate(entry.recordedAt, locale.code)}
                     </text>
                   </g>
                 );

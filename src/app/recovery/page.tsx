@@ -132,7 +132,7 @@ export default function RecoveryPage() {
       <section className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E7EB] py-4">
         <div
           role="tablist"
-          aria-label="Recovery data source"
+          aria-label={ui.dataSourceLabel}
           className="inline-flex gap-1 rounded-full bg-slate-200/80 p-1"
         >
           <button
@@ -235,7 +235,7 @@ export default function RecoveryPage() {
             </span>
           </div>
           <p className="mt-2 font-heading text-2xl font-semibold tabular-nums text-[#111827]">
-            {hydrated ? `${totalMinutes} min` : "0 min"}
+            {hydrated ? `${totalMinutes} ${ui.minuteUnit}` : `0 ${ui.minuteUnit}`}
           </p>
           <p className="mt-1 text-xs text-[#6B7280]">
             {sessions.length} {locale.dashboard.sessionsPlural}
@@ -254,7 +254,7 @@ export default function RecoveryPage() {
           </p>
           <p className="mt-1 text-xs text-[#6B7280]">
             {hydrated && latestPain
-              ? new Date(latestPain.recordedAt).toLocaleDateString("en-GB", {
+              ? new Date(latestPain.recordedAt).toLocaleDateString(locale.code, {
                   day: "numeric",
                   month: "short",
                 })
@@ -341,7 +341,7 @@ export default function RecoveryPage() {
                 type="number"
                 min={0}
                 max={500}
-                placeholder="e.g. 10"
+                placeholder={ui.repetitionsPlaceholder}
                 value={exReps}
                 onChange={(e) => setExReps(e.target.value)}
                 className={fieldClassName}
@@ -480,23 +480,34 @@ export default function RecoveryPage() {
                 <li key={session.id} className="flex flex-col justify-between gap-2 py-4 sm:flex-row sm:items-center">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                      <span className="text-sm font-semibold text-[#111827]">{session.exerciseName}</span>
+                      <span className="text-sm font-semibold text-[#111827]">
+                        {locale.exercises[session.exerciseSlug]?.name ?? session.exerciseName}
+                      </span>
                       <span className="inline-flex items-center gap-1 text-xs text-[#4B5563]">
                         {session.completed ? <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> : <XCircle className="h-3.5 w-3.5" aria-hidden="true" />}
                         {session.completed ? ui.completedOption : ui.notCompletedOption}
                       </span>
                       {session.repetitions !== undefined && (
-                        <span className="font-mono text-xs tabular-nums text-[#6B7280]">{session.repetitions} reps</span>
+                        <span className="font-mono text-xs tabular-nums text-[#6B7280]">
+                          {session.repetitions} {ui.repetitionUnit}
+                        </span>
                       )}
-                      {session.isSample && <span className="text-[10px] font-medium uppercase tracking-wide text-[#6B7280]">Sample</span>}
+                      {session.isSample && (
+                        <span className="text-[10px] font-medium uppercase tracking-wide text-[#6B7280]">
+                          {ui.sampleBadge}
+                        </span>
+                      )}
                     </div>
                     {session.clinicianPlanNote && <p className="text-xs text-[#6B7280]">{session.clinicianPlanNote}</p>}
                   </div>
                   <div className="flex shrink-0 items-center gap-3 font-mono text-xs text-[#6B7280]">
-                    <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" aria-hidden="true" />{session.durationMinutes}m</span>
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                      {session.durationMinutes}{ui.minuteUnitShort}
+                    </span>
                     <span className="inline-flex items-center gap-1">
                       <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-                      {new Date(session.completedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
+                      {new Date(session.completedAt).toLocaleDateString(locale.code, { day: "numeric", month: "short" })}
                     </span>
                   </div>
                 </li>
@@ -516,7 +527,7 @@ export default function RecoveryPage() {
                   <li key={entry.id} className="space-y-1 py-3 text-xs">
                     <div className="flex items-center justify-between gap-3">
                       <span className="font-mono font-semibold tabular-nums text-[#111827]">{entry.score} / 10</span>
-                      <span className="font-mono text-[#6B7280]">{new Date(entry.recordedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span>
+                      <span className="font-mono text-[#6B7280]">{new Date(entry.recordedAt).toLocaleDateString(locale.code, { day: "numeric", month: "short" })}</span>
                     </div>
                     {entry.notes && <p className="text-[#4B5563]">{entry.notes}</p>}
                   </li>
@@ -535,7 +546,7 @@ export default function RecoveryPage() {
                   <li key={entry.id} className="space-y-1 py-3 text-xs">
                     <div className="flex items-center justify-between gap-3">
                       <span className="font-medium text-[#111827]">{entry.note}</span>
-                      <span className="shrink-0 font-mono text-[#6B7280]">{new Date(entry.recordedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span>
+                      <span className="shrink-0 font-mono text-[#6B7280]">{new Date(entry.recordedAt).toLocaleDateString(locale.code, { day: "numeric", month: "short" })}</span>
                     </div>
                     {entry.observations && <p className="text-[#4B5563]">{entry.observations}</p>}
                   </li>
@@ -546,7 +557,7 @@ export default function RecoveryPage() {
         </div>
       </section>
 
-      <nav aria-label="Related recovery resources" className="grid gap-x-6 gap-y-0 md:grid-cols-3">
+      <nav aria-label={ui.relatedResourcesLabel} className="grid gap-x-6 gap-y-0 md:grid-cols-3">
         <Link href="/injuries" className="guide-tile flex items-center justify-between gap-3">
           <span className="flex items-center gap-2.5 text-sm font-medium text-[#111827]">
             <BookOpen className="h-4 w-4 text-[#6B7280]" aria-hidden="true" />{locale.nav.injuryEducation}
