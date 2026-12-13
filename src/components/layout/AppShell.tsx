@@ -3,7 +3,18 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AlertTriangle, Globe, Menu, RotateCcw, ShieldCheck, X } from "lucide-react";
+import {
+  Activity,
+  AlertTriangle,
+  Compass,
+  Globe,
+  HeartPulse,
+  Home,
+  Menu,
+  RotateCcw,
+  ShieldCheck,
+  X,
+} from "lucide-react";
 import { useKneura } from "@/context/KneuraProvider";
 import { BrandMark } from "./BrandMark";
 
@@ -60,6 +71,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const hasRealUrgentLock = hydrated && state.realSafety.status === "URGENT_MEDICAL_ASSESSMENT";
   const isMalayalam = state.preferences.language === "ml";
 
+  const mobileBottomNav = [
+    { href: "/", label: isMalayalam ? "ഹോം" : "Home", icon: Home },
+    { href: "/injuries", label: isMalayalam ? "3D പരിക്ക്" : "3D Injuries", icon: Compass },
+    { href: "/safety-screen", label: isMalayalam ? "സുരക്ഷ" : "Safety", icon: ShieldCheck, alert: hasRealUrgentLock },
+    { href: "/movement-analysis", label: isMalayalam ? "ചലനം" : "Movement", icon: Activity },
+    { href: "/recovery", label: isMalayalam ? "വീണ്ടെടുക്കൽ" : "Recovery", icon: HeartPulse },
+  ] as const;
+
   return (
     <div className={`flex min-h-screen flex-col bg-[#DCE7F8] text-slate-900 ${isHome ? "home-shell" : ""}`}>
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-2 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-sm">{isMalayalam ? "പ്രധാന ഉള്ളടക്കത്തിലേക്ക്" : "Skip to content"}</a>
@@ -67,8 +86,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         className={`sticky top-0 z-40 border-b backdrop-blur-md transition-colors ${isHome ? "home-glass-nav border-white/20 bg-white/10 text-white" : "border-blue-200/70 bg-white/90"}`}
         style={isHome && scrolled ? { backgroundColor: "rgba(10, 86, 194, 0.92)" } : undefined}
       >
-        <div data-testid="product-header" className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6 xl:gap-6">
-          <Link href="/" className="shrink-0 rounded-md" onClick={() => setMobileOpen(false)} aria-label="KNEURA">
+        <div data-testid="product-header" className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-1.5 px-2.5 sm:gap-2 sm:px-6 xl:gap-6">
+          <Link href="/" className="min-w-0 shrink-0 rounded-md" onClick={() => setMobileOpen(false)} aria-label="KNEURA">
             <BrandMark compact light={isHome} />
           </Link>
 
@@ -87,22 +106,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             })}
           </nav>
 
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <div role="group" aria-label="Language selection" className={`inline-flex rounded-lg border p-0.5 ${isHome ? "border-white/25 bg-white/10" : "border-blue-200/70 bg-blue-50/60"}`}>
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            <div role="group" aria-label="Language selection" className={`inline-flex shrink-0 rounded-lg border p-0.5 ${isHome ? "border-white/25 bg-white/10" : "border-blue-200/70 bg-blue-50/60"}`}>
               <button type="button" data-testid="lang-toggle-en" aria-pressed={!isMalayalam} onClick={() => setLanguagePreference("en")}
-                className={`cursor-pointer rounded-md px-2 py-1 text-[11px] font-medium transition-colors ${isHome ? !isMalayalam ? "bg-white/20 text-white" : "text-white/80 hover:text-white" : !isMalayalam ? "bg-white text-[#0F766E]" : "text-slate-500 hover:text-slate-900"}`}>EN</button>
+                className={`cursor-pointer rounded-md px-1.5 py-1 text-[10px] font-medium transition-colors sm:px-2 sm:text-[11px] ${isHome ? !isMalayalam ? "bg-white/20 text-white" : "text-white/80 hover:text-white" : !isMalayalam ? "bg-white text-[#0F766E]" : "text-slate-500 hover:text-slate-900"}`}>EN</button>
               <button type="button" data-testid="lang-toggle-ml" aria-pressed={isMalayalam} onClick={() => setLanguagePreference("ml")}
-                className={`cursor-pointer rounded-md px-2 py-1 text-[11px] font-medium transition-colors ${isHome ? isMalayalam ? "bg-white/20 text-white" : "text-white/80 hover:text-white" : isMalayalam ? "bg-white text-[#0F766E]" : "text-slate-500 hover:text-slate-900"}`}>മലയാളം</button>
+                className={`cursor-pointer rounded-md px-1.5 py-1 text-[10px] font-medium transition-colors sm:px-2 sm:text-[11px] ${isHome ? isMalayalam ? "bg-white/20 text-white" : "text-white/80 hover:text-white" : isMalayalam ? "bg-white text-[#0F766E]" : "text-slate-500 hover:text-slate-900"}`}>മലയാളം</button>
             </div>
             <Link href="/safety-screen" title={hasRealUrgentLock ? locale.nav.urgentNotice : locale.nav.safetyGate}
-              className={`hidden items-center gap-1 whitespace-nowrap rounded-md border px-2 py-1.5 text-[11px] font-medium transition-colors sm:inline-flex ${isHome ? hasRealUrgentLock ? "border-amber-200 bg-amber-100 text-amber-950" : "border-white/25 text-white/90 hover:bg-white/10" : hasRealUrgentLock ? "border-slate-300 text-slate-900" : isRouteActive(pathname, "/safety-screen") ? "border-[#0F766E] text-[#0F766E]" : "border-slate-200 text-slate-600 hover:bg-slate-50"}`}>
+              className={`hidden items-center gap-1 whitespace-nowrap rounded-md border px-2 py-1.5 text-[11px] font-medium transition-colors md:inline-flex ${isHome ? hasRealUrgentLock ? "border-amber-200 bg-amber-100 text-amber-950" : "border-white/25 text-white/90 hover:bg-white/10" : hasRealUrgentLock ? "border-slate-300 text-slate-900" : isRouteActive(pathname, "/safety-screen") ? "border-[#0F766E] text-[#0F766E]" : "border-slate-200 text-slate-600 hover:bg-slate-50"}`}>
               {hasRealUrgentLock ? <AlertTriangle className="h-3.5 w-3.5 text-red-700" /> : <ShieldCheck className="h-3.5 w-3.5" />}
               <span>{hasRealUrgentLock ? locale.nav.urgentNotice : locale.nav.safetyGate}</span>
             </Link>
             <button type="button" role="switch" aria-checked={state.demoMode} aria-label="Toggle Quick Demo Mode" onClick={toggleDemoMode}
               title="Toggle Quick Demo Mode with isolated sample data"
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2 py-1.5 text-[11px] font-medium transition-colors ${isHome ? "border-white/25 bg-white/10 text-white hover:bg-white/20" : state.demoMode ? "border-blue-200 bg-blue-50 text-[#0F766E]" : "border-blue-200 bg-white/80 text-slate-500 hover:bg-blue-50"}`}>
-              <span className="hidden sm:inline">{locale.nav.demo}</span>
+              className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border px-1.5 py-1.5 text-[10px] font-medium transition-colors sm:gap-1.5 sm:px-2 sm:text-[11px] ${isHome ? "border-white/25 bg-white/10 text-white hover:bg-white/20" : state.demoMode ? "border-blue-200 bg-blue-50 text-[#0F766E]" : "border-blue-200 bg-white/80 text-slate-500 hover:bg-blue-50"}`}>
+              <span>{locale.nav.demo}</span>
               <span aria-hidden="true" className={`relative inline-flex h-3.5 w-6 items-center rounded-full transition-colors ${state.demoMode ? isHome ? "bg-cyan-200" : "bg-[#0F766E]" : isHome ? "bg-white/30" : "bg-slate-300"}`}>
                 <span className={`inline-block h-2.5 w-2.5 rounded-full bg-white transition-transform ${state.demoMode ? "translate-x-3" : "translate-x-0.5"}`} />
               </span>
@@ -119,9 +138,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {primaryNav.map((item) => {
                 const active = isRouteActive(pathname, item.href);
                 return <Link key={item.href} href={item.href} onClick={() => setMobileOpen(false)} aria-current={active ? "page" : undefined}
-                  className={`rounded-md px-3 py-2 text-sm font-medium ${isHome ? active ? "bg-white/15 text-white" : "text-white/85 hover:bg-white/10" : active ? "bg-blue-50 text-[#0F766E]" : "text-slate-600 hover:bg-blue-50"}`}>{item.label}</Link>;
+                  className={`rounded-md px-3 py-2.5 text-sm font-medium ${isHome ? active ? "bg-white/15 text-white" : "text-white/85 hover:bg-white/10" : active ? "bg-blue-50 text-[#0F766E]" : "text-slate-600 hover:bg-blue-50"}`}>{item.label}</Link>;
               })}
-              <Link href="/safety-screen" onClick={() => setMobileOpen(false)} className={`rounded-md px-3 py-2 text-sm font-medium ${isHome ? "text-white hover:bg-white/10" : "text-slate-900 hover:bg-blue-50"}`}>{locale.nav.safetyGate}</Link>
+              <Link href="/safety-screen" onClick={() => setMobileOpen(false)} className={`rounded-md px-3 py-2.5 text-sm font-medium ${isHome ? "text-white hover:bg-white/10" : "text-slate-900 hover:bg-blue-50"}`}>{locale.nav.safetyGate}</Link>
             </nav>
             <div className={`flex items-center gap-2 border-t pt-2 text-xs ${isHome ? "border-white/20 text-white/80" : "border-slate-200 text-slate-500"}`}><Globe className="h-3.5 w-3.5" /><span>{locale.nativeName}</span></div>
           </div>
@@ -162,8 +181,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       )}
       {hydrated && recoveredFromCorruption && <div className="relative border-b border-slate-200 bg-slate-50"><div className="mx-auto max-w-7xl px-4 py-2 text-xs text-slate-600 sm:px-6">Stored browser data could not be read cleanly and was safely restored to default settings.</div></div>}
 
-      <main id="main-content" className={`kneura-main relative w-full flex-1 ${isHome ? "" : "mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-10"}`}>{children}</main>
-      <footer className="mt-8 border-t border-blue-200/20 bg-[#0F172A] text-slate-300">
+      <main id="main-content" className={`kneura-main relative w-full flex-1 pb-20 md:pb-0 ${isHome ? "" : "mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:py-10"}`}>{children}</main>
+
+      <footer className="mt-8 border-t border-blue-200/20 bg-[#0F172A] pb-20 text-slate-300 md:pb-0">
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
           <div className="grid gap-8 md:grid-cols-2 md:gap-12">
             <div className="max-w-md space-y-3">
@@ -178,6 +198,49 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <p className="mt-8 border-t border-white/10 pt-5 text-xs leading-relaxed text-slate-400">{locale.translationDisclaimer}</p>
         </div>
       </footer>
+
+      {/* Thumb-friendly Sticky Mobile Bottom Navigation Bar */}
+      <nav
+        aria-label="Mobile quick navigation"
+        data-testid="mobile-bottom-nav"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)] md:hidden"
+      >
+        <div className="mx-auto grid max-w-md grid-cols-5">
+          {mobileBottomNav.map((item) => {
+            const Icon = item.icon;
+            const active = isRouteActive(pathname, item.href);
+            const showAlert = "alert" in item && item.alert;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileOpen(false)}
+                aria-current={active ? "page" : undefined}
+                className={`relative flex min-h-[58px] flex-col items-center justify-center gap-1 px-1 py-2 text-[10px] font-medium transition-colors ${
+                  active ? "text-[#0F766E]" : "text-slate-500 hover:text-slate-900"
+                }`}
+              >
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-0 h-0.5 w-8 rounded-full bg-[#0F766E]"
+                  />
+                )}
+                <span className="relative">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                  {showAlert && (
+                    <span
+                      aria-label="Urgent safety notice active"
+                      className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-red-600 ring-2 ring-white"
+                    />
+                  )}
+                </span>
+                <span className="truncate max-w-full leading-tight">{item.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }

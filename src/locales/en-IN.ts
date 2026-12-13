@@ -436,53 +436,119 @@ export const enIN: LocaleDictionary = {
     "patellar-dislocation": {
       title: "Patellar Dislocation",
       tagline:
-        "Understanding what happens when the kneecap slips out of its natural groove — and why structured assessment matters.",
+        "When the kneecap slips out of its front groove — and why clinical review matters.",
       overview:
-        "A patellar dislocation occurs when the kneecap (patella) moves completely out of the shallow groove at the front of the thigh bone, usually toward the outer side of the knee. It often happens during sudden twisting, pivoting, or a direct knock in sports such as football.",
+        "The kneecap (patella) shifts completely out of its shallow front thigh-bone groove, usually outward, during sudden twists or sports impacts.",
       anatomyExplanation:
-        "Normally, the kneecap glides smoothly inside the trochlear groove as you bend and straighten your knee, guided by surrounding ligaments (including the MPFL) and thigh muscles. When forced sideways, those supporting soft tissues can stretch or tear.",
+        "Normally the kneecap glides smoothly inside the trochlear groove, guided by the inner MPFL ligament and thigh muscles.",
       commonlyReportedSymptoms: [
-        "Sudden feeling that the kneecap slipped or popped out to the side",
-        "Visible change in kneecap shape or rapid swelling around the joint",
-        "Tenderness along the inner edge of the kneecap",
-        "Apprehension or feeling unsure about trusting the knee during twisting",
+        "Sideways slip: Kneecap pops or shifts visibly to the outer side.",
+        "Rapid swelling: Joint puffs up quickly right after twisting or impact.",
+        "Inner-edge tenderness: Sharp soreness along the inner kneecap border.",
+        "Twisting apprehension: Feeling unsure trusting the knee during quick turns.",
       ],
       whyAssessmentMatters:
-        "Even if the kneecap slips back into place on its own, professional medical evaluation is important to check for small bone or cartilage chips, assess ligament support, and guide safe immobilisation or physiotherapy.",
+        "Even after self-relocation, clinical evaluation checks cartilage, ligament support, and safe bracing.",
+      assessmentTakeaways: [
+        "Cartilage check: Rules out hidden bone or cartilage chips after relocation.",
+        "Ligament stability: Evaluates stretched inner stabilising tissues like the MPFL.",
+        "Safe early plan: Guides bracing, weight-bearing, and X-ray or MRI decisions.",
+      ],
+      pathways: [
+        {
+          heading: "Early Protection",
+          description:
+            "Confirm alignment, calm swelling, and follow clinician bracing or weight-bearing advice.",
+        },
+        {
+          heading: "Supervised Physiotherapy",
+          description:
+            "Rebuild comfortable bend, thigh and hip strength, and steady kneecap tracking.",
+        },
+        {
+          heading: "Specialist Review",
+          description:
+            "Discuss stabilisation options if cartilage fragments or repeated slips occur.",
+        },
+      ],
     },
     "acl-injuries": {
       title: "ACL Injuries",
       tagline:
-        "Plain-language overview of the Anterior Cruciate Ligament, pivoting stability, and clinical care pathways.",
+        "Plain-language guide to the central stabilising ligament, pivoting control, and care pathways.",
       overview:
-        "The Anterior Cruciate Ligament (ACL) is a strong band inside the centre of the knee that helps control forward shift and twisting stability. ACL sprains or tears commonly occur during sudden deceleration, cutting, or awkward landings.",
+        "The Anterior Cruciate Ligament (ACL) stabilises forward shift and twisting inside the knee; tears often follow sudden stops, cuts, or landings.",
       anatomyExplanation:
-        "The ACL connects the thigh bone (femur) to the shin bone (tibia) diagonally inside the joint. Because it helps stabilise rotational movements, an injury can make sudden direction changes feel unstable.",
+        "Running diagonally between the femur and tibia, the ACL controls rotational stability whenever you pivot or land.",
       commonlyReportedSymptoms: [
-        "A popping sound or sensation at the moment of injury",
-        "Noticeable swelling developing within the first few hours",
-        "Feeling of the knee giving way during pivoting or uneven ground",
-        "Temporary stiffness or difficulty fully straightening the knee",
+        "Distinct pop: Audible pop or internal snap at the moment of injury.",
+        "Fast swelling: Noticeable joint swelling developing within the first few hours.",
+        "Giving way: Knee buckles or shifts during pivots, cuts, or uneven steps.",
+        "Restricted bend: Temporary stiffness or difficulty fully straightening the knee.",
       ],
       whyAssessmentMatters:
-        "An orthopaedic or sports physiotherapy examination — and imaging such as MRI when recommended by a doctor — helps clarify whether the ACL or nearby structures such as the meniscus are involved.",
+        "Clinical stability checks and doctor-recommended MRI clarify ACL and nearby meniscus involvement.",
+      assessmentTakeaways: [
+        "Stability testing: Clinicians check ligament laxity and overall joint control.",
+        "Nearby structures: Checks for accompanying meniscus or collateral ligament injuries.",
+        "Imaging clarity: Decides whether an MRI helps map your long-term plan.",
+      ],
+      pathways: [
+        {
+          heading: "Calm & Straighten",
+          description:
+            "Reduce early swelling, restore full knee extension, and reactivate thigh muscles.",
+        },
+        {
+          heading: "Structured Rehab",
+          description:
+            "Build neuromuscular control and leg strength through dedicated physiotherapy.",
+        },
+        {
+          heading: "Surgical Discussion",
+          description:
+            "Evaluate reconstruction with an orthopaedic specialist for pivoting sports or instability.",
+        },
+      ],
     },
     "meniscus-tears": {
       title: "Meniscus Tears",
       tagline:
-        "How the knee's C-shaped shock-absorbing cartilage cushions movement and why locking symptoms need prompt review.",
+        "How C-shaped shock-absorbing cartilage protects the knee — and why locking needs prompt review.",
       overview:
-        "Each knee has two C-shaped rubbery cartilage cushions — the medial (inner) and lateral (outer) meniscus — sitting between the thigh and shin bones. A tear can occur from twisting on a planted foot or gradually over time.",
+        "Two C-shaped cartilage cushions sit between the thigh and shin bones; tears can follow a forceful twist or gradual wear.",
       anatomyExplanation:
-        "The menisci distribute weight evenly across the joint surface and protect the underlying bone cartilage. Different tear patterns affect blood supply and healing potential differently.",
+        "The inner and outer menisci spread joint load evenly; outer-rim tears have better blood supply than inner edges.",
       commonlyReportedSymptoms: [
-        "Localised tenderness along the inner or outer joint line",
-        "Delayed mild-to-moderate swelling or stiffness after activity",
-        "Clicking, catching, or feeling that the knee gets stuck",
-        "Discomfort during deep squatting or twisting on a planted foot",
+        "Joint-line pain: Focused soreness along the inner or outer knee crease.",
+        "Delayed stiffness: Mild-to-moderate swelling appearing hours after activity.",
+        "Catching or clicking: Sensation that the knee snags, clicks, or locks.",
+        "Deep-bend ache: Sharp discomfort during deep squats, kneeling, or twisting.",
       ],
       whyAssessmentMatters:
-        "A clinician can distinguish a meniscus tear from other knee conditions and identify urgent mechanical locking that may require timely specialist review.",
+        "Clinical review identifies urgent mechanical locking and matches tear pattern to safe care.",
+      assessmentTakeaways: [
+        "Urgent locking check: Identifies stuck knees needing timely orthopaedic specialist review.",
+        "Tear location: Clarifies blood supply and whether tissue responds well to rehab.",
+        "Accurate distinction: Separates meniscus pain from ligament or kneecap causes.",
+      ],
+      pathways: [
+        {
+          heading: "Load Modification",
+          description:
+            "Adjust deep twists and squats while strengthening supporting hip and thigh muscles.",
+        },
+        {
+          heading: "Mechanical Evaluation",
+          description:
+            "Orthopaedic review when true joint locking or persistent catching restricts movement.",
+        },
+        {
+          heading: "Tissue Preservation",
+          description:
+            "Focus on preserving healthy meniscus cushion and joint-friendly movement habits.",
+        },
+      ],
     },
   },
 };

@@ -18,6 +18,8 @@ export interface InjuryLocaleEntry {
   anatomyExplanation: string;
   commonlyReportedSymptoms: string[];
   whyAssessmentMatters: string;
+  assessmentTakeaways: string[];
+  pathways: Array<{ heading: string; description: string }>;
 }
 
 export interface LocaleDictionary {

@@ -20,6 +20,7 @@ import {
   ShieldCheck,
   Sliders,
   Square,
+  SwitchCamera,
   Timer,
   Upload,
 } from "lucide-react";
@@ -88,6 +89,7 @@ export function MovementAnalysisWorkspace() {
     "Bundled CDC Side-On Sit-to-Stand Sample (Public Domain)"
   );
   const [mirrored, setMirrored] = useState<boolean>(true);
+  const [facingMode, setFacingMode] = useState<"user" | "environment">("user");
   const [cameras, setCameras] = useState<MediaDeviceInfo[]>([]);
   const [selectedDeviceId, setSelectedDeviceId] = useState<string>("");
 
@@ -426,7 +428,7 @@ export function MovementAnalysisWorkspace() {
     }
   }, [runFrameInference, stopFrameLoop]);
 
-  const startLiveCameraSession = useCallback(async () => {
+  const startLiveCameraSession = useCallback(async (overrideFacing?: "user" | "environment") => {
     setErrorMessage(null);
 
     if (typeof window !== "undefined" && !window.isSecureContext) {
@@ -456,14 +458,16 @@ export function MovementAnalysisWorkspace() {
       await ensureLandmarker();
       setStatusMessage("Requesting camera permission...");
 
-      const videoConstraints: MediaTrackConstraints = selectedDeviceId
+      const activeFacing = overrideFacing ?? facingMode;
+      const useDeviceId = !overrideFacing && Boolean(selectedDeviceId);
+      const videoConstraints: MediaTrackConstraints = useDeviceId
         ? {
             deviceId: { exact: selectedDeviceId },
             width: { ideal: 1280 },
             height: { ideal: 720 },
           }
         : {
-            facingMode: "user",
+            facingMode: { ideal: activeFacing },
             width: { ideal: 1280 },
             height: { ideal: 720 },
           };
@@ -536,12 +540,34 @@ export function MovementAnalysisWorkspace() {
     }
   }, [
     ensureLandmarker,
+    facingMode,
     finalizeSession,
     refreshCameraList,
     resetTrackingMetrics,
     selectedDeviceId,
     startFrameLoop,
     stopCameraTracks,
+  ]);
+
+  const handleToggleFacingMode = useCallback(async () => {
+    const nextFacing: "user" | "environment" =
+      facingMode === "user" ? "environment" : "user";
+    setFacingMode(nextFacing);
+    setSelectedDeviceId("");
+    setMirrored(nextFacing === "user");
+
+    if (mode === "live-camera" && (lifecycle === "running" || lifecycle === "paused")) {
+      stopFrameLoop();
+      stopCameraTracks();
+      await startLiveCameraSession(nextFacing);
+    }
+  }, [
+    facingMode,
+    lifecycle,
+    mode,
+    startLiveCameraSession,
+    stopCameraTracks,
+    stopFrameLoop,
   ]);
 
   const startSampleVideoSession = useCallback(async () => {
@@ -900,7 +926,7 @@ export function MovementAnalysisWorkspace() {
               role="tab"
               aria-selected={mode === "live-camera"}
               onClick={() => handleSwitchMode("live-camera")}
-              className={`inline-flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full px-3 py-2 text-xs font-semibold transition-colors sm:w-fit sm:flex-none sm:whitespace-nowrap sm:px-4 sm:text-sm ${
+              className={`inline-flex min-h-[44px] min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full px-3 py-2 text-xs font-semibold transition-colors sm:w-fit sm:flex-none sm:whitespace-nowrap sm:px-4 sm:text-sm ${
                 mode === "live-camera"
                   ? "bg-[#0F766E] text-white shadow-sm"
                   : "text-slate-700 hover:text-slate-900"
@@ -914,7 +940,7 @@ export function MovementAnalysisWorkspace() {
               role="tab"
               aria-selected={mode === "sample-video"}
               onClick={() => handleSwitchMode("sample-video")}
-              className={`inline-flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full px-3 py-2 text-xs font-semibold transition-colors sm:w-fit sm:flex-none sm:whitespace-nowrap sm:px-4 sm:text-sm ${
+              className={`inline-flex min-h-[44px] min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full px-3 py-2 text-xs font-semibold transition-colors sm:w-fit sm:flex-none sm:whitespace-nowrap sm:px-4 sm:text-sm ${
                 mode === "sample-video"
                   ? "bg-[#0F766E] text-white shadow-sm"
                   : "text-slate-700 hover:text-slate-900"
@@ -969,7 +995,7 @@ export function MovementAnalysisWorkspace() {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="secondary-button text-xs"
+                className="secondary-button min-h-[44px] text-xs"
               >
                 <Upload className="h-3.5 w-3.5 text-slate-500" />
                 Load Local Video File
@@ -978,7 +1004,7 @@ export function MovementAnalysisWorkspace() {
                 <button
                   type="button"
                   onClick={handleRestoreBundledSample}
-                  className="secondary-button text-xs"
+                  className="secondary-button min-h-[44px] text-xs"
                 >
                   Use Bundled Sample
                 </button>
@@ -987,7 +1013,7 @@ export function MovementAnalysisWorkspace() {
           </div>
         )}
 
-        {/* Live Camera Options (Device selector + Mirror toggle) */}
+        {/* Live Camera Options (Front/Rear switch, Device selector + Mirror toggle) */}
         {mode === "live-camera" && (
           <div className="neutral-strip flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="flex flex-wrap items-center gap-2.5">
@@ -998,7 +1024,7 @@ export function MovementAnalysisWorkspace() {
                     value={selectedDeviceId}
                     onChange={(e) => setSelectedDeviceId(e.target.value)}
                     disabled={isRunning || isInitializing}
-                    className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-800 disabled:opacity-60"
+                    className="min-h-[44px] rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-800 disabled:opacity-60"
                   >
                     {cameras.map((cam, index) => (
                       <option key={cam.deviceId || index} value={cam.deviceId}>
@@ -1013,18 +1039,32 @@ export function MovementAnalysisWorkspace() {
                 </span>
               )}
             </div>
-            <button
-              type="button"
-              onClick={() => setMirrored((prev) => !prev)}
-              className={`secondary-button inline-flex items-center gap-1.5 px-2.5 py-1 text-xs ${
-                mirrored
-                  ? "border-[#0F766E] bg-[#F9FAFB] text-[#0F766E]"
-                  : "border-slate-300 bg-white text-slate-700"
-              }`}
-            >
-              <FlipHorizontal2 className="h-3.5 w-3.5" />
-              <span>Mirror Preview: {mirrored ? "On" : "Off"}</span>
-            </button>
+            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+              <button
+                type="button"
+                disabled={isInitializing}
+                onClick={handleToggleFacingMode}
+                data-testid="switch-camera-facing"
+                className="secondary-button inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 px-3 py-2 text-xs sm:flex-none"
+              >
+                <SwitchCamera className="h-4 w-4 text-[#0F766E]" />
+                <span>
+                  {facingMode === "user" ? "Camera: Front" : "Camera: Rear"}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setMirrored((prev) => !prev)}
+                className={`secondary-button inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 px-3 py-2 text-xs sm:flex-none ${
+                  mirrored
+                    ? "border-[#0F766E] bg-[#F9FAFB] text-[#0F766E]"
+                    : "border-slate-300 bg-white text-slate-700"
+                }`}
+              >
+                <FlipHorizontal2 className="h-4 w-4" />
+                <span>Mirror: {mirrored ? "On" : "Off"}</span>
+              </button>
+            </div>
           </div>
         )}
 
@@ -1061,7 +1101,7 @@ export function MovementAnalysisWorkspace() {
         <div className="grid gap-5 lg:grid-cols-12">
           {/* Left: Video Preview + Synchronised Skeleton Canvas */}
           <div className="lg:col-span-7 space-y-3">
-            <div className="relative aspect-video w-full overflow-hidden rounded-md border border-slate-300 bg-[#111827]">
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-slate-300 bg-[#111827] sm:aspect-video">
               <video
                 ref={videoRef}
                 muted
@@ -1102,6 +1142,26 @@ export function MovementAnalysisWorkspace() {
                 </span>
               </div>
 
+              {/* Mobile Compact Live HUD Badge (Knee Angle + Reps) */}
+              {lifecycle !== "idle" && (
+                <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 md:hidden">
+                  <div className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-slate-900/85 px-3 py-1.5 font-mono tabular-nums text-xs text-white backdrop-blur-md">
+                    <span className="text-slate-300">Knee</span>
+                    <strong className="text-sm font-bold text-cyan-300">
+                      {angles?.reliable && angles.kneeAngle !== null
+                        ? `${angles.kneeAngle}°`
+                        : "—"}
+                    </strong>
+                  </div>
+                  <div className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-slate-900/85 px-3 py-1.5 font-mono tabular-nums text-xs text-white backdrop-blur-md">
+                    <span className="text-slate-300">Reps</span>
+                    <strong className="text-sm font-bold text-emerald-300">
+                      {snapshot.repetitions}
+                    </strong>
+                  </div>
+                </div>
+              )}
+
               {/* Idle Placeholder Overlay */}
               {lifecycle === "idle" && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/75 p-6 text-center text-white">
@@ -1124,13 +1184,13 @@ export function MovementAnalysisWorkspace() {
               )}
             </div>
 
-            {/* Session Control Buttons */}
-            <div className="flex flex-wrap items-center gap-2.5">
+            {/* Session Control Buttons (44px+ mobile touch targets) */}
+            <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center">
               <button
                 type="button"
                 disabled={isRunning || isInitializing || liveCameraBlockedByUrgent}
                 onClick={handleStartOrResume}
-                className="primary-button inline-flex items-center gap-2 px-4 py-2.5 text-sm disabled:opacity-50"
+                className="primary-button col-span-2 inline-flex min-h-[48px] items-center justify-center gap-2 px-4 py-2.5 text-sm disabled:opacity-50 sm:col-span-1 sm:min-h-[44px]"
               >
                 <Play className="h-4 w-4" />
                 <span>
@@ -1146,30 +1206,30 @@ export function MovementAnalysisWorkspace() {
                 type="button"
                 disabled={!isRunning}
                 onClick={handlePause}
-                className="secondary-button inline-flex items-center gap-2 px-3.5 py-2.5 text-sm disabled:opacity-50"
+                className="secondary-button inline-flex min-h-[44px] items-center justify-center gap-2 px-3.5 py-2.5 text-sm disabled:opacity-50"
               >
                 <Pause className="h-4 w-4" />
-                <span>Pause Session</span>
+                <span>Pause</span>
               </button>
 
               <button
                 type="button"
                 disabled={lifecycle === "idle" || isInitializing}
                 onClick={handleStop}
-                className="secondary-button inline-flex items-center gap-2 px-3.5 py-2.5 text-sm disabled:opacity-50"
+                className="secondary-button inline-flex min-h-[44px] items-center justify-center gap-2 px-3.5 py-2.5 text-sm disabled:opacity-50"
               >
                 <Square className="h-4 w-4" />
-                <span>Stop Session</span>
+                <span>Stop</span>
               </button>
 
               <button
                 type="button"
                 disabled={isInitializing}
                 onClick={handleReset}
-                className="secondary-button inline-flex items-center gap-2 px-3.5 py-2.5 text-sm disabled:opacity-50"
+                className="secondary-button inline-flex min-h-[44px] items-center justify-center gap-2 px-3.5 py-2.5 text-sm disabled:opacity-50"
               >
                 <RotateCcw className="h-4 w-4" />
-                <span>Reset Session</span>
+                <span>Reset</span>
               </button>
 
               {mode === "sample-video" && (lifecycle === "completed" || isPaused || isRunning) && (
@@ -1177,7 +1237,7 @@ export function MovementAnalysisWorkspace() {
                   type="button"
                   disabled={isInitializing}
                   onClick={handleReplaySample}
-                  className="secondary-button inline-flex items-center gap-2 px-3.5 py-2.5 text-sm disabled:opacity-50"
+                  className="secondary-button inline-flex min-h-[44px] items-center justify-center gap-2 px-3.5 py-2.5 text-sm disabled:opacity-50"
                 >
                   <RotateCcw className="h-4 w-4" />
                   <span>Replay Sample</span>
