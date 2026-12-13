@@ -1,6 +1,14 @@
 import * as THREE from "three";
 import type { KneeStructureId } from "@/data/knee-anatomy";
 
+export interface MaterialVisualEntry {
+  material: THREE.MeshStandardMaterial;
+  baseColor: THREE.Color;
+  baseOpacity: number;
+  baseTransparent: boolean;
+  baseRoughness: number;
+}
+
 export interface StructureVisualState {
   id: KneeStructureId;
   meshes: THREE.Mesh[];
@@ -9,6 +17,7 @@ export interface StructureVisualState {
   baseOpacity: number;
   baseTransparent: boolean;
   baseRoughness: number;
+  extraMaterials?: MaterialVisualEntry[];
 }
 
 export interface KneeAssemblyHandle {
@@ -79,34 +88,33 @@ function createTubeMesh(
 
 /**
  * Sculpted anatomical distal femur:
- * - Sleek gradually flaring shaft with no spherical condyle blobs
- * - Subtle concave anterior trochlear groove for the patella to seat inside
- * - Low-profile, flattened inferior articular surfaces with a posterior intercondylar notch
+ * - Compact, natural proportion brought close to the tibial plateau
+ * - Smoothly flaring shaft with concave anterior trochlear groove for the shield patella
+ * - Distinct central intercondylar notch for the crossing ACL & PCL bands
  */
 function createFemurGeometry(): THREE.BufferGeometry {
-  // Multi-ring Lathe profile so the flat articular base and distal flare shade smoothly
   const profile: THREE.Vector2[] = [
     // Top cap
-    new THREE.Vector2(0.0, 2.82),
-    new THREE.Vector2(0.18, 2.82),
-    new THREE.Vector2(0.35, 2.81),
+    new THREE.Vector2(0.0, 2.66),
+    new THREE.Vector2(0.18, 2.66),
+    new THREE.Vector2(0.35, 2.65),
     // Sleek diaphysis (shaft)
-    new THREE.Vector2(0.35, 2.45),
-    new THREE.Vector2(0.33, 2.02),
-    new THREE.Vector2(0.34, 1.62),
-    // Gradual metaphyseal flare toward the knee joint
-    new THREE.Vector2(0.39, 1.32),
-    new THREE.Vector2(0.46, 1.06),
-    new THREE.Vector2(0.55, 0.82),
-    new THREE.Vector2(0.61, 0.62),
-    new THREE.Vector2(0.62, 0.46),
-    // Low-profile bevel turning smoothly into the flat articular underside
-    new THREE.Vector2(0.57, 0.35),
-    new THREE.Vector2(0.46, 0.29),
-    new THREE.Vector2(0.33, 0.275),
-    new THREE.Vector2(0.2, 0.28),
-    new THREE.Vector2(0.09, 0.29),
-    new THREE.Vector2(0.0, 0.295),
+    new THREE.Vector2(0.35, 2.26),
+    new THREE.Vector2(0.34, 1.84),
+    new THREE.Vector2(0.36, 1.46),
+    // Smooth natural metaphyseal flare toward the knee joint
+    new THREE.Vector2(0.43, 1.14),
+    new THREE.Vector2(0.53, 0.86),
+    new THREE.Vector2(0.63, 0.6),
+    new THREE.Vector2(0.68, 0.38),
+    new THREE.Vector2(0.66, 0.22),
+    // Compact low-profile bevel into the distal articular underside
+    new THREE.Vector2(0.59, 0.12),
+    new THREE.Vector2(0.47, 0.08),
+    new THREE.Vector2(0.34, 0.075),
+    new THREE.Vector2(0.2, 0.095),
+    new THREE.Vector2(0.09, 0.12),
+    new THREE.Vector2(0.0, 0.13),
   ];
 
   const geom = new THREE.LatheGeometry(profile, 64);
@@ -117,51 +125,84 @@ function createFemurGeometry(): THREE.BufferGeometry {
     let y = pos.getY(i);
     let z = pos.getZ(i);
 
-    // Distal weight: 1 near the knee joint, 0 up on the upper shaft
-    const distalFactor = 1 - smoothstep(0.55, 1.55, y);
+    const distalFactor = 1 - smoothstep(0.35, 1.38, y);
 
-    // Sleek anatomical cross-section: gently wider mediolaterally, narrower anteroposteriorly
-    const xScale = THREE.MathUtils.lerp(1.0, 1.04, distalFactor);
-    const zScale = THREE.MathUtils.lerp(0.95, 0.72, distalFactor);
-    x *= xScale;
-    z *= zScale;
+    // Compact anatomical width-to-depth proportion
+    x *= THREE.MathUtils.lerp(1.0, 1.04, distalFactor);
+    z *= THREE.MathUtils.lerp(0.95, 0.72, distalFactor);
 
-    // Slight posterior offset of the distal articular surface like a real distal femur
-    const postShift = (1 - smoothstep(0.3, 1.15, y)) * 0.055;
+    // Subtle posterior shift of the distal condyles
+    const postShift = (1 - smoothstep(0.08, 1.0, y)) * 0.05;
     z -= postShift;
 
     // Anterior trochlear groove (concave vertical channel in front for the patella)
     const trochleaYMask =
-      smoothstep(0.28, 0.44, y) * (1 - smoothstep(0.88, 1.24, y));
+      smoothstep(0.14, 0.32, y) * (1 - smoothstep(0.76, 1.12, y));
     if (z > 0 && trochleaYMask > 0.001) {
       const frontMask = smoothstep(0.04, 0.26, z);
-      const centerGroove = Math.exp(-Math.pow(x / 0.24, 2));
-      // Pull central anterior surface inward to form the concave trochlear groove
+      const centerGroove = Math.exp(-Math.pow(x / 0.25, 2));
       z -= 0.135 * trochleaYMask * frontMask * centerGroove;
 
-      // Subtle lateral & medial trochlear lips framing the groove (lateral slightly higher)
-      const lateralLip = Math.exp(-Math.pow((x - 0.34) / 0.16, 2));
-      const medialLip = Math.exp(-Math.pow((x + 0.33) / 0.16, 2));
-      z += 0.042 * trochleaYMask * frontMask * lateralLip;
-      z += 0.03 * trochleaYMask * frontMask * medialLip;
+      const lateralLip = Math.exp(-Math.pow((x - 0.37) / 0.17, 2));
+      const medialLip = Math.exp(-Math.pow((x + 0.36) / 0.17, 2));
+      z += 0.045 * trochleaYMask * frontMask * lateralLip;
+      z += 0.032 * trochleaYMask * frontMask * medialLip;
     }
 
-    // Posterior intercondylar notch & low-profile articular flattening
-    const bottomMask = 1 - smoothstep(0.27, 0.62, y);
+    // Intercondylar notch opening cleanly in the center between medial & lateral condyles
+    const bottomMask = 1 - smoothstep(0.07, 0.44, y);
     if (bottomMask > 0.001) {
-      const centerNotch = Math.exp(-Math.pow(x / 0.18, 2));
-      const backWeight = smoothstep(0.18, -0.2, z);
-      // Carve clean intercondylar notch between medial & lateral articular surfaces
-      y += 0.145 * bottomMask * centerNotch * (0.45 + 0.55 * backWeight);
-      if (z < 0.05) {
-        z += 0.14 * bottomMask * centerNotch * backWeight;
+      const centerNotch = Math.exp(-Math.pow(x / 0.19, 2));
+      const notchDepth = 0.6 + 0.4 * smoothstep(0.24, -0.2, z);
+      y += 0.19 * bottomMask * centerNotch * notchDepth;
+      if (z < 0.1) {
+        z += 0.12 * bottomMask * centerNotch * smoothstep(0.1, -0.24, z);
       }
 
-      // Gently flatten the low-profile medial & lateral bottom articular facets
-      const facetMask =
-        Math.exp(-Math.pow((Math.abs(x) - 0.36) / 0.22, 2)) *
-        (1 - smoothstep(0.27, 0.37, y));
-      y = THREE.MathUtils.lerp(y, 0.285, facetMask * 0.55);
+      // Gentle low-profile medial & lateral condyle seats directly above the cartilage caps
+      const condyleMask =
+        Math.exp(-Math.pow((Math.abs(x) - 0.38) / 0.22, 2)) *
+        (1 - smoothstep(0.07, 0.18, y));
+      y = THREE.MathUtils.lerp(y, 0.085, condyleMask * 0.5);
+    }
+
+    pos.setXYZ(i, x, y, z);
+  }
+
+  geom.computeVertexNormals();
+  return geom;
+}
+
+/**
+ * Smooth low-profile femoral condyle articular cartilage cushion (medial or lateral):
+ * Warm pinkish-ivory rounded cap tucked cleanly under & along the lower front condyle,
+ * resting directly onto the meniscus wedge below with a clean central notch taper.
+ */
+function createCondyleCartilageGeometry(side: -1 | 1): THREE.BufferGeometry {
+  const geom = new THREE.SphereGeometry(0.32, 36, 26);
+  const pos = geom.attributes.position;
+
+  for (let i = 0; i < pos.count; i += 1) {
+    let x = pos.getX(i);
+    let y = pos.getY(i);
+    let z = pos.getZ(i);
+
+    // Wide, low-profile anatomical cushion (sleek vertical height, curved anteroposteriorly)
+    x *= 1.02;
+    y *= 0.62;
+    z *= 1.24;
+
+    // Curve slightly upward on the anterior face so it hugs the lower femur smoothly
+    const frontFactor = smoothstep(-0.08, 0.36, z);
+    y += frontFactor * 0.09;
+
+    // Taper smoothly upward toward the central intercondylar notch (inner edge)
+    const innerEdge = smoothstep(0.04, 0.32, -side * x);
+    y += innerEdge * 0.1;
+
+    // Flatten the very bottom contact surface gently where it meets the meniscus crescent
+    if (y < -0.11) {
+      y = -0.11 + (y + 0.11) * 0.35;
     }
 
     pos.setXYZ(i, x, y, z);
@@ -173,31 +214,31 @@ function createFemurGeometry(): THREE.BufferGeometry {
 
 /**
  * Sculpted anatomical proximal tibia:
- * - Sleek shaft gently flaring up to a flat-topped oval tibial plateau
- * - Clean horizontal table so the cyan meniscus pads sit flat on top
- * - Subtle sculpted anterior tibial tuberosity without floating sphere blobs
+ * - Compact vertical position (plateau top at y = -0.14) closing the central joint gap
+ * - Flat oval tibial plateau supporting the fuller wedge-shaped menisci
+ * - Subtle sculpted anterior tibial tuberosity crest
  */
 function createTibiaGeometry(): THREE.BufferGeometry {
   const profile: THREE.Vector2[] = [
     // Bottom cap
-    new THREE.Vector2(0.0, -2.84),
-    new THREE.Vector2(0.16, -2.84),
-    new THREE.Vector2(0.31, -2.83),
+    new THREE.Vector2(0.0, -2.68),
+    new THREE.Vector2(0.16, -2.68),
+    new THREE.Vector2(0.32, -2.67),
     // Slender tibial shaft
-    new THREE.Vector2(0.32, -2.2),
-    new THREE.Vector2(0.35, -1.52),
-    new THREE.Vector2(0.41, -1.04),
-    // Gentle metaphyseal flare up to the plateau rim
-    new THREE.Vector2(0.51, -0.7),
-    new THREE.Vector2(0.62, -0.44),
-    new THREE.Vector2(0.67, -0.31),
-    // Crisp beveled edge onto a flat tibial plateau
-    new THREE.Vector2(0.66, -0.245),
-    new THREE.Vector2(0.6, -0.222),
-    new THREE.Vector2(0.46, -0.22),
-    new THREE.Vector2(0.3, -0.22),
-    new THREE.Vector2(0.15, -0.218),
-    new THREE.Vector2(0.0, -0.215),
+    new THREE.Vector2(0.33, -2.06),
+    new THREE.Vector2(0.36, -1.42),
+    new THREE.Vector2(0.43, -0.94),
+    // Smooth proximal flare up to the flat plateau rim
+    new THREE.Vector2(0.55, -0.6),
+    new THREE.Vector2(0.66, -0.36),
+    new THREE.Vector2(0.71, -0.23),
+    // Crisp bevel onto the flat tibial plateau at y = -0.14
+    new THREE.Vector2(0.69, -0.165),
+    new THREE.Vector2(0.63, -0.142),
+    new THREE.Vector2(0.48, -0.14),
+    new THREE.Vector2(0.31, -0.14),
+    new THREE.Vector2(0.15, -0.138),
+    new THREE.Vector2(0.0, -0.136),
   ];
 
   const geom = new THREE.LatheGeometry(profile, 64);
@@ -208,28 +249,27 @@ function createTibiaGeometry(): THREE.BufferGeometry {
     let y = pos.getY(i);
     let z = pos.getZ(i);
 
-    const proximalFactor = smoothstep(-1.45, -0.35, y);
+    const proximalFactor = smoothstep(-1.35, -0.26, y);
 
-    // Gently wider mediolaterally, flatter anteroposteriorly at the plateau
     x *= THREE.MathUtils.lerp(0.98, 1.05, proximalFactor);
-    z *= THREE.MathUtils.lerp(0.98, 0.76, proximalFactor);
+    z *= THREE.MathUtils.lerp(0.98, 0.74, proximalFactor);
 
-    // Keep the top plateau surface decisively flat with a tiny central intercondylar spine
-    if (y > -0.235) {
+    // Keep the top plateau decisively flat with a minimal central intercondylar spine
+    if (y > -0.155) {
       const centralSpine =
-        Math.exp(-Math.pow(x / 0.1, 2)) * Math.exp(-Math.pow((z + 0.03) / 0.16, 2));
-      y = -0.22 + centralSpine * 0.028;
+        Math.exp(-Math.pow(x / 0.1, 2)) *
+        Math.exp(-Math.pow((z + 0.02) / 0.16, 2));
+      y = -0.14 + centralSpine * 0.025;
     }
 
-    // Subtle anatomical anterior tibial tuberosity crest for patellar tendon attachment
+    // Subtle anatomical anterior tibial tuberosity crest
     if (z > 0.08) {
-      const tuberosityY = Math.exp(-Math.pow((y + 0.76) / 0.24, 2));
+      const tuberosityY = Math.exp(-Math.pow((y + 0.68) / 0.24, 2));
       const tuberosityX = Math.exp(-Math.pow(x / 0.18, 2));
-      z += 0.085 * tuberosityY * tuberosityX;
+      z += 0.08 * tuberosityY * tuberosityX;
     }
 
-    // Slight triangular shin crest along the front shaft
-    if (z > 0.05 && y < -1.05) {
+    if (z > 0.05 && y < -0.95) {
       const crestX = Math.exp(-Math.pow(x / 0.14, 2));
       z += 0.03 * crestX;
     }
@@ -242,12 +282,13 @@ function createTibiaGeometry(): THREE.BufferGeometry {
 }
 
 /**
- * Sculpted anatomical patella:
- * - Smooth, thin shield-like oval disc seated neatly in front of the femur trochlear groove
- * - Slightly broader rounded top tapering smoothly to a gentle inferior apex
+ * Tapered shield-shaped patella (kneecap) matching the reference diagram:
+ * - Clearly wider and smoothly rounded across the superior top
+ * - Smoothly tapered down to a gently pointed inferior apex above the central notch
+ * - Sleek thin disc profile seated neatly in front of the femoral trochlear groove
  */
 function createPatellaGeometry(): THREE.BufferGeometry {
-  const geom = new THREE.SphereGeometry(0.35, 36, 28);
+  const geom = new THREE.SphereGeometry(0.36, 40, 30);
   const pos = geom.attributes.position;
 
   for (let i = 0; i < pos.count; i += 1) {
@@ -255,20 +296,29 @@ function createPatellaGeometry(): THREE.BufferGeometry {
     let y = pos.getY(i);
     let z = pos.getZ(i);
 
-    // Normalized vertical position from inferior apex (0) to superior base (1)
-    const t = THREE.MathUtils.clamp((y + 0.35) / 0.7, 0, 1);
-    // Shield-like oval silhouette: wider smoothly near upper-middle, gently tapered bottom apex
-    const widthProfile = 0.56 + 0.42 * Math.sin(Math.pow(t, 0.82) * Math.PI * 0.82 + 0.18);
-    x *= widthProfile * 0.92;
-    y *= 1.02;
+    // Normalized height from inferior apex (0) to superior base (1)
+    const t = THREE.MathUtils.clamp((y + 0.36) / 0.72, 0, 1);
 
-    // Thin disc profile: sleek gently curved anterior face, soft posterior ridge fitting the groove
+    // Tapered shield silhouette: broader rounded superior top (~1.16) tapering cleanly to a gentle inferior point (~0.32)
+    const shieldWidth =
+      0.3 +
+      0.86 * Math.pow(Math.sin(Math.pow(t, 0.72) * Math.PI * 0.66 + 0.08), 0.9);
+    x *= shieldWidth;
+
+    // Flatten the superior border slightly and gently elongate the inferior apex
+    if (y > 0.18) {
+      y = 0.18 + (y - 0.18) * 0.82;
+    } else if (y < -0.14) {
+      y *= 1.06;
+    }
+
+    // Thin anatomical shield thickness with a soft posterior ridge nesting into the trochlear groove
     if (z >= 0) {
-      z *= 0.26;
+      z *= 0.28;
     } else {
-      z *= 0.21;
-      const centralRidge = Math.exp(-Math.pow(x / 0.16, 2));
-      z -= centralRidge * 0.028;
+      z *= 0.22;
+      const medianRidge = Math.exp(-Math.pow(x / 0.15, 2));
+      z -= medianRidge * 0.032;
     }
 
     pos.setXYZ(i, x, y, z);
@@ -278,39 +328,114 @@ function createPatellaGeometry(): THREE.BufferGeometry {
   return geom;
 }
 
-function createMeniscusArc(
+/**
+ * Fuller, realistic wedge-shaped crescent meniscus cushion:
+ * - Flat underside resting directly on the tibial plateau (y = -0.142)
+ * - Tall rounded outer peripheral rim (rising to y ≈ +0.025) cradling the femoral condyle cartilage
+ * - Concave sloped upper face tapering down to a thin rounded inner edge
+ */
+function createMeniscusWedgeGeometry(
   centerX: number,
-  radiusX: number,
-  radiusZ: number,
+  outerRadiusX: number,
+  outerRadiusZ: number,
+  innerRadiusX: number,
+  innerRadiusZ: number,
   startAngle: number,
   endAngle: number,
-  tubeRadius: number,
-  material: THREE.Material
-): THREE.Mesh[] {
-  const pts: [number, number, number][] = [];
-  const steps = 12;
-  for (let i = 0; i <= steps; i += 1) {
-    const a = THREE.MathUtils.lerp(startAngle, endAngle, i / steps);
-    pts.push([
-      centerX + Math.cos(a) * radiusX,
-      -0.17,
-      -0.02 + Math.sin(a) * radiusZ,
-    ]);
+  yBase = -0.142
+): THREE.BufferGeometry {
+  const arcSteps = 34;
+
+  // Wedge cross-section profile in local (radialFraction u in [0..1] from inner to outer, height h)
+  // Ordered counter-clockwise around the cross-section for clean outward normals
+  const profilePoints: Array<[number, number]> = [
+    [0.0, 0.02], // thin rounded inner lip
+    [0.08, 0.003], // inner flat bottom
+    [0.5, 0.0], // mid flat bottom resting on tibial plateau
+    [0.9, 0.004], // outer bottom bevel
+    [1.0, 0.042], // outer lower rim
+    [1.0, 0.125], // tall outer peripheral wall
+    [0.9, 0.168], // upper outer rounded rim cradling condyle
+    [0.68, 0.132], // concave upper dish slope
+    [0.42, 0.086], // mid concave dish
+    [0.18, 0.052], // inner slope
+    [0.04, 0.036], // upper inner lip
+  ];
+
+  const ringLen = profilePoints.length;
+  const positions: number[] = [];
+  const indices: number[] = [];
+
+  for (let i = 0; i <= arcSteps; i += 1) {
+    const frac = i / arcSteps;
+    const angle = THREE.MathUtils.lerp(startAngle, endAngle, frac);
+    const cosA = Math.cos(angle);
+    const sinA = Math.sin(angle);
+
+    // Gently taper the anterior & posterior horns so the ends tuck smoothly into the central plateau
+    const hornTaper = 0.52 + 0.48 * Math.sin(frac * Math.PI);
+    const heightScale = 0.72 + 0.28 * Math.sin(frac * Math.PI);
+
+    for (let j = 0; j < ringLen; j += 1) {
+      const [uRaw, hRaw] = profilePoints[j];
+      // Narrow slightly at horns while keeping the crescent body lush and full
+      const u = THREE.MathUtils.lerp(0.32, uRaw, hornTaper);
+      const rx = THREE.MathUtils.lerp(innerRadiusX, outerRadiusX, u);
+      const rz = THREE.MathUtils.lerp(innerRadiusZ, outerRadiusZ, u);
+
+      const x = centerX + cosA * rx;
+      const z = -0.02 + sinA * rz;
+      const y = yBase + hRaw * heightScale;
+      positions.push(x, y, z);
+    }
   }
-  const arc = createTubeMesh(pts, tubeRadius, material, 44, 14);
-  arc.scale.set(1, 0.46, 1);
 
-  const capGeom = new THREE.SphereGeometry(tubeRadius * 0.92, 14, 12);
-  const startCap = new THREE.Mesh(capGeom, material);
-  startCap.position.set(pts[0][0], pts[0][1], pts[0][2]);
-  startCap.scale.set(1, 0.46, 1);
+  for (let i = 0; i < arcSteps; i += 1) {
+    const rowA = i * ringLen;
+    const rowB = (i + 1) * ringLen;
+    for (let j = 0; j < ringLen; j += 1) {
+      const jNext = (j + 1) % ringLen;
+      const a = rowA + j;
+      const b = rowB + j;
+      const c = rowB + jNext;
+      const d = rowA + jNext;
+      indices.push(a, b, d);
+      indices.push(b, c, d);
+    }
+  }
 
-  const endPt = pts[pts.length - 1];
-  const endCap = new THREE.Mesh(capGeom.clone(), material);
-  endCap.position.set(endPt[0], endPt[1], endPt[2]);
-  endCap.scale.set(1, 0.46, 1);
+  // Cap anterior & posterior horn ends cleanly
+  const addEndCap = (ringStart: number, flip: boolean) => {
+    let cx = 0;
+    let cy = 0;
+    let cz = 0;
+    for (let j = 0; j < ringLen; j += 1) {
+      const idx = (ringStart + j) * 3;
+      cx += positions[idx];
+      cy += positions[idx + 1];
+      cz += positions[idx + 2];
+    }
+    const centerIdx = positions.length / 3;
+    positions.push(cx / ringLen, cy / ringLen, cz / ringLen);
 
-  return [arc, startCap, endCap];
+    for (let j = 0; j < ringLen; j += 1) {
+      const jNext = (j + 1) % ringLen;
+      if (flip) {
+        indices.push(centerIdx, ringStart + jNext, ringStart + j);
+      } else {
+        indices.push(centerIdx, ringStart + j, ringStart + jNext);
+      }
+    }
+  };
+
+  addEndCap(0, true);
+  addEndCap(arcSteps * ringLen, false);
+
+  const geom = new THREE.BufferGeometry();
+  geom.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geom.setIndex(indices);
+  geom.computeVertexNormals();
+  return geom;
 }
 
 export function buildKneeAssembly(): KneeAssemblyHandle {
@@ -320,9 +445,22 @@ export function buildKneeAssembly(): KneeAssemblyHandle {
 
   const registerStructure = (
     id: KneeStructureId,
-    material: THREE.MeshStandardMaterial
+    material: THREE.MeshStandardMaterial,
+    extraMaterials?: THREE.MeshStandardMaterial[]
   ): StructureVisualState => {
     disposables.push(material);
+    const extras: MaterialVisualEntry[] | undefined = extraMaterials?.map(
+      (mat) => {
+        disposables.push(mat);
+        return {
+          material: mat,
+          baseColor: mat.color.clone(),
+          baseOpacity: mat.opacity,
+          baseTransparent: mat.transparent,
+          baseRoughness: mat.roughness,
+        };
+      }
+    );
     return {
       id,
       meshes: [],
@@ -331,17 +469,23 @@ export function buildKneeAssembly(): KneeAssemblyHandle {
       baseOpacity: material.opacity,
       baseTransparent: material.transparent,
       baseRoughness: material.roughness,
+      extraMaterials: extras,
     };
   };
 
   // Materials tuned for crisp clinical contrast against #0F172A slate
-  const femurState = registerStructure("femur", createMaterial(0xede3d2, 0.46));
+  const femoralCartilageMaterial = createMaterial(0xf1b4a6, 0.28, 0.05);
+  const femurState = registerStructure(
+    "femur",
+    createMaterial(0xede3d2, 0.46),
+    [femoralCartilageMaterial]
+  );
   const tibiaState = registerStructure("tibia", createMaterial(0xe5dac8, 0.48));
   const fibulaState = registerStructure("fibula", createMaterial(0xdcd1be, 0.52));
   const patellaState = registerStructure("patella", createMaterial(0xf5ede0, 0.42));
   const tendonState = registerStructure(
     "patellar-tendon",
-    createMaterial(0xcbd5e1, 0.34, 0.06, 0.68)
+    createMaterial(0xcbd5e1, 0.34, 0.06, 0.46)
   );
   const aclState = registerStructure("acl", createMaterial(0x2dd4bf, 0.34, 0.06));
   const pclState = registerStructure("pcl", createMaterial(0x60a5fa, 0.36, 0.06));
@@ -351,7 +495,7 @@ export function buildKneeAssembly(): KneeAssemblyHandle {
   );
   const meniscusState = registerStructure(
     "meniscus",
-    createMaterial(0x38bdf8, 0.24, 0.05, 0.88)
+    createMaterial(0x38bdf8, 0.24, 0.05, 0.92)
   );
 
   const add = (mesh: THREE.Mesh, state: StructureVisualState) => {
@@ -361,169 +505,189 @@ export function buildKneeAssembly(): KneeAssemblyHandle {
     return mesh;
   };
 
-  // 1. FEMUR (Thigh Bone) — single sculpted anatomical shaft with concave trochlear groove
+  // 1. FEMUR (Thigh Bone) + Warm Coral/Pinkish-Ivory Articular Cartilage Condyle Pads
   const femurMesh = new THREE.Mesh(createFemurGeometry(), femurState.material);
   add(femurMesh, femurState);
 
-  // 2. TIBIA (Shin Bone) — single sculpted shaft with flat-topped oval tibial plateau
+  const medialCartilage = new THREE.Mesh(
+    createCondyleCartilageGeometry(-1),
+    femoralCartilageMaterial
+  );
+  medialCartilage.position.set(-0.37, 0.145, -0.01);
+  add(medialCartilage, femurState);
+
+  const lateralCartilage = new THREE.Mesh(
+    createCondyleCartilageGeometry(1),
+    femoralCartilageMaterial
+  );
+  lateralCartilage.position.set(0.37, 0.145, -0.01);
+  add(lateralCartilage, femurState);
+
+  // 2. TIBIA (Shin Bone) — compact flat-topped tibial plateau right beneath the menisci
   const tibiaMesh = new THREE.Mesh(createTibiaGeometry(), tibiaState.material);
   add(tibiaMesh, tibiaState);
 
   // 3. FIBULA (Posterolateral Outer Bone)
   const fibulaProfile = [
-    new THREE.Vector2(0.0, -2.84),
-    new THREE.Vector2(0.12, -2.84),
-    new THREE.Vector2(0.13, -1.65),
-    new THREE.Vector2(0.145, -0.94),
-    new THREE.Vector2(0.21, -0.66),
-    new THREE.Vector2(0.19, -0.52),
-    new THREE.Vector2(0.11, -0.44),
-    new THREE.Vector2(0.0, -0.43),
+    new THREE.Vector2(0.0, -2.68),
+    new THREE.Vector2(0.115, -2.68),
+    new THREE.Vector2(0.125, -1.55),
+    new THREE.Vector2(0.14, -0.84),
+    new THREE.Vector2(0.205, -0.56),
+    new THREE.Vector2(0.19, -0.42),
+    new THREE.Vector2(0.11, -0.34),
+    new THREE.Vector2(0.0, -0.33),
   ];
   const fibulaMesh = new THREE.Mesh(
     new THREE.LatheGeometry(fibulaProfile, 26),
     fibulaState.material
   );
-  fibulaMesh.position.set(0.76, 0, -0.22);
+  fibulaMesh.position.set(0.77, 0, -0.18);
   add(fibulaMesh, fibulaState);
 
-  // 4. MEDIAL & LATERAL MENISCUS PADS resting flat on top of the tibial plateau
-  const medialMeniscus = createMeniscusArc(
-    -0.35,
-    0.29,
-    0.34,
-    Math.PI * 0.28,
-    Math.PI * 1.72,
-    0.095,
+  // 4. FULLER WEDGE-SHAPED CRESCENT MENISCUS CUSHIONS seated snugly between femur cartilage & tibial plateau
+  const medialMeniscusMesh = new THREE.Mesh(
+    createMeniscusWedgeGeometry(
+      -0.36,
+      0.37,
+      0.43,
+      0.13,
+      0.16,
+      Math.PI * 0.22,
+      Math.PI * 1.78,
+      -0.142
+    ),
     meniscusState.material
   );
-  for (const m of medialMeniscus) add(m, meniscusState);
+  add(medialMeniscusMesh, meniscusState);
 
-  const lateralMeniscus = createMeniscusArc(
-    0.35,
-    0.27,
-    0.31,
-    -Math.PI * 0.78,
-    Math.PI * 0.78,
-    0.09,
+  const lateralMeniscusMesh = new THREE.Mesh(
+    createMeniscusWedgeGeometry(
+      0.36,
+      0.35,
+      0.4,
+      0.12,
+      0.15,
+      -Math.PI * 0.8,
+      Math.PI * 0.8,
+      -0.142
+    ),
     meniscusState.material
   );
-  for (const m of lateralMeniscus) add(m, meniscusState);
+  add(lateralMeniscusMesh, meniscusState);
 
-  // 5. ACL (Anterior Cruciate Ligament) — anterior-medial tibia -> lateral femoral notch
-  const aclBundleAM = createTubeMesh(
-    [
-      [-0.07, -0.22, 0.2],
-      [0.01, 0.0, 0.06],
-      [0.1, 0.22, -0.07],
-      [0.18, 0.42, -0.18],
-    ],
-    0.064,
-    aclState.material
-  );
-  add(aclBundleAM, aclState);
+  // 5. ACL (Anterior Cruciate Ligament) — thick fibrous multi-strand band crossing front-center in the notch
+  const aclStrands: Array<{ offset: [number, number, number]; radius: number }> = [
+    { offset: [-0.035, 0.0, 0.03], radius: 0.072 },
+    { offset: [0.02, -0.01, -0.01], radius: 0.068 },
+    { offset: [0.065, -0.02, -0.04], radius: 0.058 },
+  ];
+  for (const strand of aclStrands) {
+    const [ox, oy, oz] = strand.offset;
+    const band = createTubeMesh(
+      [
+        [-0.08 + ox, -0.145, 0.24 + oz],
+        [0.01 + ox, -0.01 + oy, 0.08 + oz],
+        [0.1 + ox, 0.13 + oy, -0.05 + oz],
+        [0.18 + ox * 0.7, 0.27 + oy, -0.16 + oz * 0.7],
+      ],
+      strand.radius,
+      aclState.material,
+      28,
+      14
+    );
+    add(band, aclState);
+  }
 
-  const aclBundlePL = createTubeMesh(
-    [
-      [-0.01, -0.22, 0.14],
-      [0.07, -0.01, 0.01],
-      [0.15, 0.19, -0.12],
-      [0.21, 0.37, -0.22],
-    ],
-    0.052,
-    aclState.material
-  );
-  add(aclBundlePL, aclState);
+  // 6. PCL (Posterior Cruciate Ligament) — thick fibrous band crossing crisply behind the ACL in the notch
+  const pclStrands: Array<{ offset: [number, number, number]; radius: number }> = [
+    { offset: [-0.025, 0.0, -0.02], radius: 0.082 },
+    { offset: [0.035, -0.01, 0.02], radius: 0.074 },
+  ];
+  for (const strand of pclStrands) {
+    const [ox, oy, oz] = strand.offset;
+    const band = createTubeMesh(
+      [
+        [0.06 + ox, -0.165, -0.32 + oz],
+        [-0.01 + ox, -0.02 + oy, -0.19 + oz],
+        [-0.1 + ox, 0.13 + oy, -0.06 + oz],
+        [-0.18 + ox * 0.7, 0.27 + oy, 0.04 + oz * 0.7],
+      ],
+      strand.radius,
+      pclState.material,
+      28,
+      14
+    );
+    add(band, pclState);
+  }
 
-  // 6. PCL (Posterior Cruciate Ligament) — posterior tibia -> medial femoral notch
-  const pclMain = createTubeMesh(
-    [
-      [0.05, -0.25, -0.36],
-      [-0.01, -0.02, -0.22],
-      [-0.1, 0.2, -0.08],
-      [-0.18, 0.4, 0.02],
-    ],
-    0.078,
-    pclState.material
-  );
-  add(pclMain, pclState);
-
-  const pclSecondary = createTubeMesh(
-    [
-      [0.09, -0.24, -0.31],
-      [0.03, -0.01, -0.17],
-      [-0.06, 0.19, -0.03],
-      [-0.14, 0.36, 0.06],
-    ],
-    0.05,
-    pclState.material
-  );
-  add(pclSecondary, pclState);
-
-  // 7. MCL (broad medial ribbon) & LCL (cord-like lateral ligament to fibular head)
-  const mclZOffsets = [-0.09, -0.01, 0.07];
+  // 7. MCL (broad medial ribbon) & LCL (taut lateral ligament to fibular head) hugging the compact joint
+  const mclZOffsets = [-0.085, 0.0, 0.085];
   for (const zOff of mclZOffsets) {
     const band = createTubeMesh(
       [
-        [-0.59, 0.64, zOff - 0.03],
-        [-0.7, 0.14, zOff - 0.02],
-        [-0.7, -0.25, zOff],
-        [-0.51, -0.74, zOff + 0.02],
-        [-0.38, -1.2, zOff + 0.03],
+        [-0.64, 0.56, zOff - 0.02],
+        [-0.73, 0.12, zOff - 0.01],
+        [-0.74, -0.12, zOff],
+        [-0.56, -0.6, zOff + 0.02],
+        [-0.4, -1.04, zOff + 0.03],
       ],
-      0.048,
+      0.052,
       collateralsState.material
     );
-    band.scale.set(0.9, 1, 1);
+    band.scale.set(0.88, 1, 1);
     add(band, collateralsState);
   }
 
-  const lclCord = createTubeMesh(
-    [
-      [0.58, 0.64, -0.07],
-      [0.71, 0.22, -0.12],
-      [0.76, -0.16, -0.18],
-      [0.76, -0.5, -0.22],
-    ],
-    0.068,
-    collateralsState.material
-  );
-  add(lclCord, collateralsState);
+  const lclOffsets = [-0.03, 0.035];
+  for (const zOff of lclOffsets) {
+    const cord = createTubeMesh(
+      [
+        [0.64, 0.54, -0.05 + zOff],
+        [0.73, 0.16, -0.09 + zOff],
+        [0.77, -0.12, -0.14 + zOff],
+        [0.77, -0.4, -0.18 + zOff * 0.8],
+      ],
+      0.056,
+      collateralsState.material
+    );
+    add(cord, collateralsState);
+  }
 
-  // 8. PATELLA (Kneecap) — thin shield-like disc seated neatly in front of the trochlear groove
+  // 8. PATELLA (Kneecap) — tapered shield-shaped bone seated right above the central notch
   const patellaMesh = new THREE.Mesh(
     createPatellaGeometry(),
     patellaState.material
   );
-  patellaMesh.position.set(0, 0.62, 0.44);
+  patellaMesh.position.set(0, 0.56, 0.43);
   add(patellaMesh, patellaState);
 
-  // 9. QUADRICEPS & PATELLAR TENDON
-  const quadXOffsets = [-0.11, 0, 0.11];
+  // 9. QUADRICEPS & PATELLAR TENDON — sleek translucent bands anchoring superior & inferior patellar borders
+  const quadXOffsets = [-0.12, 0, 0.12];
   for (const xOff of quadXOffsets) {
     const quadBand = createTubeMesh(
       [
-        [xOff * 1.15, 2.04, 0.33],
-        [xOff * 1.05, 1.46, 0.38],
-        [xOff * 0.94, 1.02, 0.42],
-        [xOff * 0.84, 0.82, 0.44],
+        [xOff * 1.15, 1.94, 0.33],
+        [xOff * 1.06, 1.38, 0.38],
+        [xOff * 0.96, 1.0, 0.42],
+        [xOff * 0.86, 0.82, 0.43],
       ],
-      0.052,
+      0.048,
       tendonState.material
     );
     add(quadBand, tendonState);
   }
 
-  const patellarXOffsets = [-0.085, 0, 0.085];
+  const patellarXOffsets = [-0.08, 0, 0.08];
   for (const xOff of patellarXOffsets) {
     const ptBand = createTubeMesh(
       [
-        [xOff * 0.85, 0.36, 0.44],
-        [xOff * 0.88, -0.02, 0.45],
-        [xOff * 0.82, -0.42, 0.44],
-        [xOff * 0.72, -0.76, 0.39],
+        [xOff * 0.8, 0.27, 0.43],
+        [xOff * 0.84, -0.04, 0.44],
+        [xOff * 0.8, -0.36, 0.43],
+        [xOff * 0.72, -0.68, 0.39],
       ],
-      0.048,
+      0.042,
       tendonState.material
     );
     add(ptBand, tendonState);
@@ -542,7 +706,7 @@ export function buildKneeAssembly(): KneeAssemblyHandle {
     });
     const ring = new THREE.Mesh(ringGeom, ringMat);
     ring.rotation.x = -Math.PI / 2;
-    ring.position.y = -2.84;
+    ring.position.y = -2.68;
     ringGroup.add(ring);
     disposables.push(ringGeom, ringMat);
   }
@@ -572,6 +736,53 @@ export function buildKneeAssembly(): KneeAssemblyHandle {
   };
 }
 
+function applyMaterialState(
+  entry: MaterialVisualEntry,
+  id: KneeStructureId,
+  isSelected: boolean,
+  isHovered: boolean,
+  pulseFactor: number,
+  selectedIsInternal: boolean
+) {
+  const mat = entry.material;
+
+  if (isSelected) {
+    mat.color.copy(HIGHLIGHT_COLOR);
+    mat.emissive.copy(HIGHLIGHT_EMISSIVE);
+    mat.emissiveIntensity = 0.46 + 0.34 * pulseFactor;
+    mat.roughness = 0.28;
+    mat.transparent = false;
+    mat.opacity = 1;
+    mat.depthWrite = true;
+  } else {
+    mat.color.copy(entry.baseColor);
+    mat.roughness = entry.baseRoughness;
+
+    if (isHovered) {
+      mat.emissive.copy(HOVER_EMISSIVE);
+      mat.emissiveIntensity = 0.28;
+    } else {
+      mat.emissive.copy(BLACK);
+      mat.emissiveIntensity = 0;
+    }
+
+    // Gently peel back anterior patella & tendon opacity when inspecting internal cruciates/meniscus
+    if (selectedIsInternal && id === "patella") {
+      mat.transparent = true;
+      mat.opacity = isHovered ? 0.56 : 0.32;
+      mat.depthWrite = false;
+    } else if (selectedIsInternal && id === "patellar-tendon") {
+      mat.transparent = true;
+      mat.opacity = isHovered ? 0.45 : 0.16;
+      mat.depthWrite = false;
+    } else {
+      mat.transparent = entry.baseTransparent;
+      mat.opacity = entry.baseOpacity;
+      mat.depthWrite = !entry.baseTransparent || entry.baseOpacity > 0.78;
+    }
+  }
+}
+
 export function applyStructureVisualStates(
   structures: Record<KneeStructureId, StructureVisualState>,
   selectedId: KneeStructureId,
@@ -581,43 +792,28 @@ export function applyStructureVisualStates(
 ) {
   (Object.keys(structures) as KneeStructureId[]).forEach((id) => {
     const state = structures[id];
-    const mat = state.material;
     const isSelected = id === selectedId;
     const isHovered = id === hoveredId && !isSelected;
 
-    if (isSelected) {
-      mat.color.copy(HIGHLIGHT_COLOR);
-      mat.emissive.copy(HIGHLIGHT_EMISSIVE);
-      mat.emissiveIntensity = 0.46 + 0.34 * pulseFactor;
-      mat.roughness = 0.28;
-      mat.transparent = false;
-      mat.opacity = 1;
-      mat.depthWrite = true;
-    } else {
-      mat.color.copy(state.baseColor);
-      mat.roughness = state.baseRoughness;
+    applyMaterialState(
+      state,
+      id,
+      isSelected,
+      isHovered,
+      pulseFactor,
+      selectedIsInternal
+    );
 
-      if (isHovered) {
-        mat.emissive.copy(HOVER_EMISSIVE);
-        mat.emissiveIntensity = 0.28;
-      } else {
-        mat.emissive.copy(BLACK);
-        mat.emissiveIntensity = 0;
-      }
-
-      // Gently peel back anterior patella & tendon opacity when inspecting internal cruciates/meniscus
-      if (selectedIsInternal && id === "patella") {
-        mat.transparent = true;
-        mat.opacity = isHovered ? 0.56 : 0.32;
-        mat.depthWrite = false;
-      } else if (selectedIsInternal && id === "patellar-tendon") {
-        mat.transparent = true;
-        mat.opacity = isHovered ? 0.45 : 0.2;
-        mat.depthWrite = false;
-      } else {
-        mat.transparent = state.baseTransparent;
-        mat.opacity = state.baseOpacity;
-        mat.depthWrite = !state.baseTransparent || state.baseOpacity > 0.78;
+    if (state.extraMaterials) {
+      for (const extra of state.extraMaterials) {
+        applyMaterialState(
+          extra,
+          id,
+          isSelected,
+          isHovered,
+          pulseFactor,
+          selectedIsInternal
+        );
       }
     }
   });
