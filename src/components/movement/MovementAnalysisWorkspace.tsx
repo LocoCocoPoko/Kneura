@@ -77,7 +77,6 @@ function formatClock(ms: number): string {
 
 export function MovementAnalysisWorkspace() {
   const { state: kneuraState, locale, logExerciseSession } = useKneura();
-  const ui = locale.movement;
   const realSafetyStatus = kneuraState.realSafety.status;
   const urgentLocked = realSafetyStatus === "URGENT_MEDICAL_ASSESSMENT";
   const canLogRealSession = realSafetyStatus === "CONTINUE";
@@ -859,31 +858,6 @@ export function MovementAnalysisWorkspace() {
     }
   }, [canLogRealSession, logExerciseSession, loggedToRecovery, summary]);
 
-  // Translate only at the presentation boundary. Engine IDs, diagnostic state,
-  // callback dependencies, inference, and saved records remain unchanged.
-  const translateDisplayMessage = (message: string): string => {
-    const translated = ui.runtimeMessages[message];
-    if (translated) return translated;
-
-    const loadedVideo = /^Loaded "(.*)"\. Press Start Session to run local MediaPipe pose analysis\.$/.exec(message);
-    if (loadedVideo) return ui.loadedVideoMessage.replace("{file}", loadedVideo[1]);
-    const sampleError = /^Could not load sample video \((.*)\)\. Try loading a local \.mp4 or \.webm file using the picker\.$/.exec(message);
-    if (sampleError) return ui.sampleLoadError.replace("{url}", sampleError[1]);
-    const fallback = /^GPU delegate fallback \((.*)\)\. Running locally on SIMD CPU\.$/.exec(message);
-    if (fallback) return ui.gpuFallbackMessage.replace("{reason}", fallback[1]);
-    const visibility = /^Low visibility on (left|right) (.*)\.$/.exec(message);
-    if (visibility) {
-      const joints = visibility[2].split(", ").map((joint) => ui.jointNames[joint] ?? joint).join(", ");
-      return ui.lowVisibilityMessage
-        .replace("{side}", visibility[1] === "left" ? ui.leftLabel : ui.rightLabel)
-        .replace("{joints}", joints);
-    }
-    return message.replace("Camera setup failed", ui.cameraSetupError);
-  };
-  const displaySampleVideoLabel = sampleVideoUrl === DEFAULT_SAMPLE_VIDEO_URL
-    ? ui.bundledSampleLabel
-    : ui.localVideoLabel.replace("{file}", sampleVideoLabel.replace(/^Local Video File: /, ""));
-
   const isRunning = lifecycle === "running";
   const isPaused = lifecycle === "paused";
   const isInitializing = lifecycle === "initializing";
@@ -900,7 +874,7 @@ export function MovementAnalysisWorkspace() {
       <div className="neutral-strip flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5 text-sm">
           <ShieldCheck className="h-4 w-4 text-slate-500" />
-          <span className="font-medium text-slate-700">{locale.dashboard.safetyStatusLabel}:</span>
+          <span className="font-medium text-slate-700">Pre-Session Safety Status:</span>
           <SafetyStatusBadge status={realSafetyStatus} />
         </div>
         <Link
@@ -908,8 +882,8 @@ export function MovementAnalysisWorkspace() {
           className="text-xs font-semibold text-[#0F766E] hover:underline"
         >
           {realSafetyStatus === "CONTINUE"
-            ? ui.rerunSafety
-            : ui.completeSafety}
+            ? "Re-run Safety Screen"
+            : "Complete Safety Screening Gate →"}
         </Link>
       </div>
 
@@ -918,7 +892,7 @@ export function MovementAnalysisWorkspace() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div
             role="tablist"
-            aria-label={ui.inputModeLabel}
+            aria-label="Movement analysis input mode"
             className="inline-flex w-full max-w-full gap-1 rounded-full bg-slate-200/80 p-1 sm:w-fit"
           >
             <button
@@ -957,12 +931,12 @@ export function MovementAnalysisWorkspace() {
                 data-testid="sample-video-demo-badge"
                 className="font-mono text-xs font-semibold tracking-wide text-slate-700"
               >
-                {ui.sampleBadge}
+                SAMPLE VIDEO DEMO
               </span>
             )}
             <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
               <Lock className="h-3.5 w-3.5 text-slate-500" />
-              {ui.localInferenceLabel}
+              Local Browser Inference Only
             </span>
           </div>
         </div>
@@ -977,10 +951,10 @@ export function MovementAnalysisWorkspace() {
           <div className="neutral-strip flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-0.5 text-xs">
               <p className="font-semibold text-slate-900">
-                {ui.activeVideoLabel} <span className="font-normal text-slate-700">{displaySampleVideoLabel}</span>
+                Active Video: <span className="font-normal text-slate-700">{sampleVideoLabel}</span>
               </p>
               <p className="text-slate-600">
-                {ui.samplePipelineNotice}
+                Runs the exact same local MediaPipe Pose Landmarker, angle formulas, and state machine as Live Camera Mode — no webcam permission required.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -990,7 +964,7 @@ export function MovementAnalysisWorkspace() {
                 accept="video/mp4,video/webm"
                 onChange={handleLocalVideoUpload}
                 className="hidden"
-                aria-label={ui.loadLocalVideo}
+                aria-label="Load Local Video File"
               />
               <button
                 type="button"
@@ -998,7 +972,7 @@ export function MovementAnalysisWorkspace() {
                 className="secondary-button text-xs"
               >
                 <Upload className="h-3.5 w-3.5 text-slate-500" />
-                {ui.loadLocalVideo}
+                Load Local Video File
               </button>
               {sampleVideoUrl !== DEFAULT_SAMPLE_VIDEO_URL && (
                 <button
@@ -1006,7 +980,7 @@ export function MovementAnalysisWorkspace() {
                   onClick={handleRestoreBundledSample}
                   className="secondary-button text-xs"
                 >
-                  {ui.useBundledSample}
+                  Use Bundled Sample
                 </button>
               )}
             </div>
@@ -1019,7 +993,7 @@ export function MovementAnalysisWorkspace() {
             <div className="flex flex-wrap items-center gap-2.5">
               {cameras.length > 0 ? (
                 <label className="inline-flex items-center gap-2 text-slate-700 font-medium">
-                  <span>{ui.cameraLabel}:</span>
+                  <span>Camera:</span>
                   <select
                     value={selectedDeviceId}
                     onChange={(e) => setSelectedDeviceId(e.target.value)}
@@ -1028,14 +1002,14 @@ export function MovementAnalysisWorkspace() {
                   >
                     {cameras.map((cam, index) => (
                       <option key={cam.deviceId || index} value={cam.deviceId}>
-                        {cam.label || `${ui.cameraLabel} ${index + 1}`}
+                        {cam.label || `Camera ${index + 1}`}
                       </option>
                     ))}
                   </select>
                 </label>
               ) : (
                 <span className="text-slate-600">
-                  {ui.cameraListHint}
+                  Camera list populates automatically once browser permission is granted.
                 </span>
               )}
             </div>
@@ -1049,7 +1023,7 @@ export function MovementAnalysisWorkspace() {
               }`}
             >
               <FlipHorizontal2 className="h-3.5 w-3.5" />
-              <span>{ui.mirrorPreview} {mirrored ? ui.onLabel : ui.offLabel}</span>
+              <span>Mirror Preview: {mirrored ? "On" : "Off"}</span>
             </button>
           </div>
         )}
@@ -1060,10 +1034,10 @@ export function MovementAnalysisWorkspace() {
             <ShieldAlert className="h-5 w-5 shrink-0 text-red-700 mt-0.5" />
             <div className="space-y-1">
               <p className="font-semibold">
-                {ui.urgentLockTitle}
+                Live exercise is currently blocked by an Urgent Medical Assessment safety lock.
               </p>
               <p className="text-xs text-slate-600">
-                {ui.urgentLockBody}
+                Please seek prompt clinical evaluation rather than performing live knee exercises. You may still switch to <strong>SAMPLE VIDEO DEMO MODE</strong> to inspect the pose-estimation pipeline without exercising.
               </p>
             </div>
           </div>
@@ -1077,8 +1051,8 @@ export function MovementAnalysisWorkspace() {
           >
             <CameraOff className="h-5 w-5 shrink-0 text-slate-500 mt-0.5" />
             <div className="space-y-1">
-              <p className="font-semibold">{ui.sessionNotice}</p>
-              <p className="text-xs text-slate-600 leading-relaxed">{translateDisplayMessage(errorMessage)}</p>
+              <p className="font-semibold">Session Notice</p>
+              <p className="text-xs text-slate-600 leading-relaxed">{errorMessage}</p>
             </div>
           </div>
         )}
@@ -1100,13 +1074,13 @@ export function MovementAnalysisWorkspace() {
               <canvas
                 ref={canvasRef}
                 className="pointer-events-none absolute inset-0 h-full w-full"
-                aria-label={ui.overlayLabel}
+                aria-label="Real-time MediaPipe pose skeleton overlay"
               />
 
               {/* Persistent Sample Demo Watermark inside viewport */}
               {mode === "sample-video" && (
                 <div className="pointer-events-none absolute left-3 top-3 rounded-md border border-white/40 bg-slate-900/90 px-2.5 py-1 font-mono text-[11px] font-bold tracking-wider text-white">
-                  {ui.sampleBadge}
+                  SAMPLE VIDEO DEMO
                 </div>
               )}
 
@@ -1124,7 +1098,7 @@ export function MovementAnalysisWorkspace() {
                 <span>
                   {isRunning
                     ? `${delegate ?? "MP"} · ${processingFps} fps`
-                    : ui.lifecycles[lifecycle]}
+                    : lifecycle.toUpperCase()}
                 </span>
               </div>
 
@@ -1138,13 +1112,13 @@ export function MovementAnalysisWorkspace() {
                   )}
                   <p className="font-heading text-base font-bold">
                     {mode === "sample-video"
-                      ? ui.sampleReadyTitle
-                      : ui.cameraReadyTitle}
+                      ? "Sample Video Demo Ready"
+                      : "Live Camera Preview Ready"}
                   </p>
                   <p className="mt-1 max-w-md text-xs text-slate-300 leading-relaxed">
                     {mode === "sample-video"
-                      ? ui.sampleReadyBody
-                      : ui.cameraReadyBody}
+                      ? "Press Start Session to play the bundled side-on sit-to-stand video through MediaPipe Pose Landmarker in your browser."
+                      : "Press Start Session to request camera permission and begin local browser-based Sit-to-Stand tracking."}
                   </p>
                 </div>
               )}
@@ -1161,10 +1135,10 @@ export function MovementAnalysisWorkspace() {
                 <Play className="h-4 w-4" />
                 <span>
                   {isInitializing
-                    ? ui.initializingLabel
+                    ? "Initializing..."
                     : isPaused
-                      ? ui.resumeSession
-                      : ui.startSession}
+                      ? "Resume Session"
+                      : "Start Session"}
                 </span>
               </button>
 
@@ -1175,7 +1149,7 @@ export function MovementAnalysisWorkspace() {
                 className="secondary-button inline-flex items-center gap-2 px-3.5 py-2.5 text-sm disabled:opacity-50"
               >
                 <Pause className="h-4 w-4" />
-                <span>{ui.pauseSession}</span>
+                <span>Pause Session</span>
               </button>
 
               <button
@@ -1185,7 +1159,7 @@ export function MovementAnalysisWorkspace() {
                 className="secondary-button inline-flex items-center gap-2 px-3.5 py-2.5 text-sm disabled:opacity-50"
               >
                 <Square className="h-4 w-4" />
-                <span>{ui.stopSession}</span>
+                <span>Stop Session</span>
               </button>
 
               <button
@@ -1195,7 +1169,7 @@ export function MovementAnalysisWorkspace() {
                 className="secondary-button inline-flex items-center gap-2 px-3.5 py-2.5 text-sm disabled:opacity-50"
               >
                 <RotateCcw className="h-4 w-4" />
-                <span>{ui.resetSession}</span>
+                <span>Reset Session</span>
               </button>
 
               {mode === "sample-video" && (lifecycle === "completed" || isPaused || isRunning) && (
@@ -1206,14 +1180,14 @@ export function MovementAnalysisWorkspace() {
                   className="secondary-button inline-flex items-center gap-2 px-3.5 py-2.5 text-sm disabled:opacity-50"
                 >
                   <RotateCcw className="h-4 w-4" />
-                  <span>{ui.replaySample}</span>
+                  <span>Replay Sample</span>
                 </button>
               )}
             </div>
 
-            <p className="text-xs text-slate-500">{translateDisplayMessage(statusMessage)}</p>
+            <p className="text-xs text-slate-500">{statusMessage}</p>
             {delegateNotice && (
-              <p className="text-xs text-slate-500">{translateDisplayMessage(delegateNotice)}</p>
+              <p className="text-xs text-slate-500">{delegateNotice}</p>
             )}
           </div>
 
@@ -1225,7 +1199,7 @@ export function MovementAnalysisWorkspace() {
                 <div className="flex flex-col items-start gap-2.5 sm:flex-row sm:items-center">
                   <span aria-hidden="true" className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-[#0F766E]"><Repeat2 className="h-4 w-4" /></span>
                   <p className="min-w-0 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                    {ui.repetitionsLabel}
+                    Repetitions
                   </p>
                 </div>
                 <p
@@ -1235,7 +1209,7 @@ export function MovementAnalysisWorkspace() {
                   {snapshot.repetitions}
                 </p>
                 <p className="mt-0.5 text-[11px] text-slate-600">
-                  {ui.verifiedCountHint}
+                  State-machine verified
                 </p>
               </div>
 
@@ -1243,14 +1217,14 @@ export function MovementAnalysisWorkspace() {
                 <div className="flex flex-col items-start gap-2.5 sm:flex-row sm:items-center">
                   <span aria-hidden="true" className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700"><Timer className="h-4 w-4" /></span>
                   <p className="min-w-0 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                    {ui.durationLabel}
+                    Session Duration
                   </p>
                 </div>
                 <p className="mt-3 font-mono tabular-nums text-3xl font-bold text-slate-900">
                   {formatClock(durationMs)}
                 </p>
                 <p className="mt-0.5 text-[11px] text-slate-500">
-                  {ui.confidenceLabel}{" "}
+                  Confidence:{" "}
                   <span className="font-mono tabular-nums font-semibold text-slate-700">
                     {angles ? `${Math.round(angles.confidence * 100)}%` : "—"}
                   </span>
@@ -1264,15 +1238,14 @@ export function MovementAnalysisWorkspace() {
                 <div className="flex items-center gap-2.5">
                   <span aria-hidden="true" className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-700"><Activity className="h-4 w-4" /></span>
                   <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                    {ui.stateLabel}
+                    Current Movement State
                   </span>
                 </div>
                 <span
                   data-testid="movement-state"
-                  data-state={snapshot.state}
                   className="font-mono text-xs font-bold text-[#0F766E]"
                 >
-                  {ui.states[snapshot.state]}
+                  {snapshot.state}
                 </span>
               </div>
               <div className="grid grid-cols-5 gap-1">
@@ -1287,7 +1260,7 @@ export function MovementAnalysisWorkspace() {
                           : "bg-slate-100 text-slate-500"
                       }`}
                     >
-                      {ui.shortStates[item.id]}
+                      {item.label}
                     </div>
                   );
                 })}
@@ -1300,19 +1273,19 @@ export function MovementAnalysisWorkspace() {
                 <div className="flex items-center gap-2.5">
                   <span aria-hidden="true" className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-cyan-50 text-cyan-700"><ScanLine className="h-4 w-4" /></span>
                   <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                    {ui.jointAnglesLabel}
+                    Detected Joint Angles
                   </span>
                 </div>
                 <span className="font-mono text-[11px] text-slate-500">
                   {angles?.reliable
-                    ? `${ui.activeSideLabel} ${angles.activeSide === "left" ? ui.leftLabel : ui.rightLabel}`
-                    : ui.awaitingLandmarks}
+                    ? `Active side: ${angles.activeSide.toUpperCase()}`
+                    : "Awaiting reliable landmarks"}
                 </span>
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div className="min-w-0 rounded-lg bg-slate-50 px-3 py-2">
-                  <p className="text-[11px] text-slate-500">{ui.kneeAngleLabel}</p>
+                  <p className="text-[11px] text-slate-500">Knee (Hip-Knee-Ankle)</p>
                   <p
                     data-testid="knee-angle"
                     className="font-mono tabular-nums text-lg font-bold text-slate-900"
@@ -1324,7 +1297,7 @@ export function MovementAnalysisWorkspace() {
                 </div>
 
                 <div className="min-w-0 rounded-lg bg-slate-50 px-3 py-2">
-                  <p className="text-[11px] text-slate-500">{ui.hipAngleLabel}</p>
+                  <p className="text-[11px] text-slate-500">Hip (Shoulder-Hip-Knee)</p>
                   <p className="font-mono tabular-nums text-lg font-bold text-slate-900">
                     {angles?.reliable && angles.hipAngle !== null
                       ? `${angles.hipAngle}°`
@@ -1333,7 +1306,7 @@ export function MovementAnalysisWorkspace() {
                 </div>
 
                 <div className="min-w-0 rounded-lg bg-slate-50 px-3 py-2">
-                  <p className="text-[11px] text-slate-500">{ui.ankleAngleLabel}</p>
+                  <p className="text-[11px] text-slate-500">Ankle (Knee-Ankle-Foot)</p>
                   <p className="font-mono tabular-nums text-lg font-bold text-slate-900">
                     {angles?.reliable && angles.ankleAngle !== null
                       ? `${angles.ankleAngle}°`
@@ -1342,7 +1315,7 @@ export function MovementAnalysisWorkspace() {
                 </div>
 
                 <div className="min-w-0 rounded-lg bg-slate-50 px-3 py-2">
-                  <p className="text-[11px] text-slate-500">{ui.trunkLeanLabel}</p>
+                  <p className="text-[11px] text-slate-500">Trunk Lean (vs. Vertical)</p>
                   <p className="font-mono tabular-nums text-lg font-bold text-slate-900">
                     {angles?.reliable && angles.trunkLeanAngle !== null
                       ? `${angles.trunkLeanAngle}°`
@@ -1366,16 +1339,16 @@ export function MovementAnalysisWorkspace() {
                 ) : (
                   <Activity className="h-4 w-4 text-slate-500" />
                 )}
-                <span>{ui.feedbackLabel}</span>
+                <span>Observable Movement Feedback</span>
               </div>
               <p
                 data-testid="observable-feedback"
                 className="text-sm font-medium text-slate-900 leading-relaxed"
               >
-                {ui.cues[currentCue.id] ?? currentCue.message}
+                {currentCue.message}
               </p>
               {angles && !angles.reliable && angles.lowConfidenceReason && (
-                <p className="text-[11px] text-slate-600">{translateDisplayMessage(angles.lowConfidenceReason)}</p>
+                <p className="text-[11px] text-slate-600">{angles.lowConfidenceReason}</p>
               )}
             </div>
           </div>
@@ -1391,8 +1364,8 @@ export function MovementAnalysisWorkspace() {
             <Sliders className="h-3.5 w-3.5" />
             <span>
               {showCalibration
-                ? ui.hideCalibration
-                : ui.showCalibration}
+                ? "Hide Calibration & Detection Thresholds"
+                : "Calibrate Seated / Standing Thresholds"}
             </span>
           </button>
 
@@ -1400,14 +1373,14 @@ export function MovementAnalysisWorkspace() {
             <div className="mt-3 rounded-md border border-slate-200 bg-[#F9FAFB] p-4 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs text-slate-600 max-w-2xl">
-                  {ui.calibrationNotice}
+                  These angles are <strong>software event-detection defaults</strong> for camera angle and chair height — not medical targets or recommended exercise ranges.
                 </p>
                 <button
                   type="button"
                   onClick={handleResetThresholds}
                   className="text-xs font-semibold text-slate-600 hover:text-slate-900 underline cursor-pointer"
                 >
-                  {ui.resetDefaults}
+                  Reset Defaults
                 </button>
               </div>
 
@@ -1418,7 +1391,7 @@ export function MovementAnalysisWorkspace() {
                   onClick={handleCaptureSeated}
                   className="secondary-button text-xs disabled:opacity-50"
                 >
-                  {ui.captureSeated}
+                  Capture Seated Reference
                   {seatedRefDeg !== null ? ` (${seatedRefDeg}°)` : ""}
                 </button>
                 <button
@@ -1427,7 +1400,7 @@ export function MovementAnalysisWorkspace() {
                   onClick={handleCaptureStanding}
                   className="secondary-button text-xs disabled:opacity-50"
                 >
-                  {ui.captureStanding}
+                  Capture Standing Reference
                   {standingRefDeg !== null ? ` (${standingRefDeg}°)` : ""}
                 </button>
               </div>
@@ -1435,7 +1408,7 @@ export function MovementAnalysisWorkspace() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="space-y-1 text-xs">
                   <div className="flex justify-between font-medium text-slate-700">
-                    <span>{ui.seatedThreshold}</span>
+                    <span>Seated Knee Threshold (≤)</span>
                     <span className="font-mono tabular-nums font-bold">
                       {thresholds.seatedKneeMaxDeg}°
                     </span>
@@ -1454,7 +1427,7 @@ export function MovementAnalysisWorkspace() {
 
                 <label className="space-y-1 text-xs">
                   <div className="flex justify-between font-medium text-slate-700">
-                    <span>{ui.standingThreshold}</span>
+                    <span>Standing Knee Threshold (≥)</span>
                     <span className="font-mono tabular-nums font-bold">
                       {thresholds.standingKneeMinDeg}°
                     </span>
@@ -1479,7 +1452,7 @@ export function MovementAnalysisWorkspace() {
         <div className="neutral-strip flex items-start gap-2.5 text-xs">
           <Lock className="h-4 w-4 shrink-0 text-slate-500 mt-0.5" />
           <p>
-            <strong>{ui.privacyLabel}</strong> {ui.localPrivacyNotice}
+            <strong>Local-only privacy:</strong> All live camera and sample-video pose inference runs locally inside your browser using bundled MediaPipe WASM and model files. KNEURA does not upload video frames, record raw video, or transmit pose landmarks to any external server.
           </p>
         </div>
       </section>

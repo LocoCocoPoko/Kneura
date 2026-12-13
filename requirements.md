@@ -21,9 +21,8 @@
 - Give the shared footer a distinct deep slate-navy #0F172A surface with muted slate text, a subtle existing KNEURA brand mark, a responsive two-column brand/quick-link layout, and a separately divided muted disclaimer line. Reuse the existing translated labels, tagline, and translation disclaimer.
 - In Movement Analysis, use a rounded-full inline-flex segmented input-mode control with a slate-200/80 track, p-1, gap-1, a teal/white shadow-sm active pill, and clean slate inactive pill. Preserve existing tab semantics, mode handlers, and English/Malayalam label references.
 - Give Repetitions, Session Duration, Current Movement State, and Live Joint Angles separate elevated white cards with slate-200/90 borders, rounded-2xl, p-5, shadow-sm, and subtle tinted icon badges. Preserve all real live values, state labels, MediaPipe overlays, session controls, and safety locks.
-- Keep MediaPipe inference, Safety Gate, persistence, and Voice Engine logic unchanged in `src/lib/pose/*`, `src/lib/safety.ts`, `src/lib/storage/*`, and `src/lib/speech/*`. Preserve every route, video/canvas overlay, camera/sample/calibration control, safety action, Recovery chart/log, and English/Malayalam voice/read-along fallback.
-- Prevention, Movement Analysis (including its workspace and summary), and Recovery must render all page headings, subtitles, section titles, educational bullet points, controls, and metric labels from the active English/Malayalam locale. Complete missing everyday Malayalam strings in `src/locales/ml-IN.ts`, with matching typed English entries. Translate displayed movement states and cues without changing their underlying identifiers or detection logic. Keep technical diagnostics such as MediaPipe, FPS, GPU, CPU, and numeric readings clear; preserve user-entered notes as entered.
-- For this localization update run only `pnpm typecheck` and `pnpm build`; do not run full browser tests.
+- This is presentation-only. Do not alter src/lib/pose/*, src/lib/safety.ts, src/lib/storage/*, src/lib/speech/*, or src/locales/*. Preserve every route, MediaPipe video/canvas overlay, camera/sample/calibration control, safety action, Recovery chart/log, and English/Malayalam voice/read-along fallback.
+- Validate with pnpm typecheck, pnpm lint, and pnpm build with zero errors before delivery.
 
 ## 2. Core Functional Requirements
 

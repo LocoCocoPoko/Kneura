@@ -6,6 +6,14 @@ import Link from "next/link";
 import { useKneura } from "@/context/KneuraProvider";
 import type { MovementSessionSummary, SitToStandState } from "@/lib/pose/types";
 
+const STATE_LABELS: Record<SitToStandState, string> = {
+  WAITING_FOR_SEATED: "Waiting for Seated",
+  SEATED: "Seated",
+  RISING: "Rising",
+  STANDING: "Standing",
+  LOWERING: "Lowering",
+};
+
 function formatDuration(ms: number): string {
   const totalSec = Math.max(0, Math.round(ms / 1000));
   const mins = Math.floor(totalSec / 60);
@@ -13,8 +21,8 @@ function formatDuration(ms: number): string {
   return `${mins}:${secs.toString().padStart(2, "0")}`;
 }
 
-function formatSeconds(ms: number, secondsAbbreviation: string): string {
-  return `${(ms / 1000).toFixed(1)} ${secondsAbbreviation}`;
+function formatSeconds(ms: number): string {
+  return `${(ms / 1000).toFixed(1)}s`;
 }
 
 interface SessionSummaryCardProps {
@@ -44,18 +52,18 @@ export function SessionSummaryCard({
   return (
     <section
       className="surface-section space-y-5"
-      aria-label={locale.movement.summaryAriaLabel}
+      aria-label="Movement session summary"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600">
               <CheckCircle2 className="h-3.5 w-3.5" />
-              {locale.movement.summaryTitle}
+              Session Summary
             </span>
             {summary.mode === "sample-video" && (
               <span className="font-mono text-[11px] font-semibold text-slate-600">
-                {locale.movement.sampleVideoDemoBadge}
+                SAMPLE VIDEO DEMO
               </span>
             )}
             {summary.delegateUsed && (
@@ -64,7 +72,9 @@ export function SessionSummaryCard({
               </span>
             )}
           </div>
-          <h3 className="section-heading">{locale.movement.sessionOverviewHeading}</h3>
+          <h3 className="section-heading">
+            Sit-to-Stand Session Overview
+          </h3>
         </div>
         <button
           type="button"
@@ -72,45 +82,45 @@ export function SessionSummaryCard({
           className="secondary-button text-xs"
         >
           <RotateCcw className="h-3.5 w-3.5" />
-          {locale.movement.newSessionButton}
+          New Session
         </button>
       </div>
 
       {/* Primary non-scored metrics */}
       <div className="metric-grid grid-cols-2 sm:grid-cols-4">
         <div className="metric-cell p-3.5">
-          <p className="text-xs font-medium text-slate-500">{locale.movement.repetitionsLabel}</p>
+          <p className="text-xs font-medium text-slate-500">Total Repetitions</p>
           <p className="mt-1 font-mono tabular-nums text-2xl font-bold text-slate-900">
             {summary.totalRepetitions}
           </p>
         </div>
 
         <div className="metric-cell p-3.5">
-          <p className="text-xs font-medium text-slate-500">{locale.movement.durationLabel}</p>
+          <p className="text-xs font-medium text-slate-500">Session Duration</p>
           <p className="mt-1 font-mono tabular-nums text-2xl font-bold text-slate-900">
             {formatDuration(summary.durationMs)}
           </p>
         </div>
 
         <div className="metric-cell p-3.5">
-          <p className="text-xs font-medium text-slate-500">{locale.movement.averageKneeAngleLabel}</p>
+          <p className="text-xs font-medium text-slate-500">Avg. Detected Knee Angle</p>
           <p className="mt-1 font-mono tabular-nums text-2xl font-bold text-slate-900">
             {summary.averageKneeAngle !== null ? `${summary.averageKneeAngle}°` : "—"}
           </p>
           <p className="mt-0.5 text-[11px] text-slate-500">
             {summary.averageKneeAngle !== null
-              ? `${summary.reliableFrames} ${locale.movement.reliableFramesLabel}`
-              : locale.movement.insufficientReliableFrames}
+              ? `${summary.reliableFrames} reliable frames`
+              : "Insufficient reliable frames"}
           </p>
         </div>
 
         <div className="metric-cell p-3.5">
-          <p className="text-xs font-medium text-slate-500">{locale.movement.lowConfidenceFramesLabel}</p>
+          <p className="text-xs font-medium text-slate-500">Low-Confidence Frames</p>
           <p className="mt-1 font-mono tabular-nums text-2xl font-bold text-slate-900">
             {summary.lowConfidenceFrames}
           </p>
           <p className="mt-0.5 text-[11px] text-slate-500">
-            {locale.movement.excludedFromCounting}
+            Excluded from counting
           </p>
         </div>
       </div>
@@ -119,7 +129,7 @@ export function SessionSummaryCard({
       <div className="space-y-2.5">
         <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
           <Clock className="h-3.5 w-3.5 text-slate-500" />
-          <span>{locale.movement.timeInMovementStatesHeading}</span>
+          <span>Time Spent in Detected Movement States</span>
         </div>
         {summary.hasReliableStateDurations ? (
           <div className="metric-grid grid-cols-2 sm:grid-cols-5">
@@ -129,17 +139,17 @@ export function SessionSummaryCard({
                 className="metric-cell px-3 py-2"
               >
                 <p className="text-[11px] font-medium text-slate-500 truncate">
-                  {locale.movement.states[st]}
+                  {STATE_LABELS[st]}
                 </p>
                 <p className="font-mono tabular-nums text-sm font-bold text-slate-900">
-                  {formatSeconds(summary.stateDurationsMs[st], locale.movement.secondsAbbreviation)}
+                  {formatSeconds(summary.stateDurationsMs[st])}
                 </p>
               </div>
             ))}
           </div>
         ) : (
           <p className="text-xs text-slate-500">
-            {locale.movement.insufficientStateFrames}
+            Not enough reliable pose frames were detected to summarize time per movement state.
           </p>
         )}
       </div>
@@ -148,7 +158,7 @@ export function SessionSummaryCard({
       <div className="space-y-2">
         <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
           <Layers className="h-3.5 w-3.5 text-slate-500" />
-          <span>{locale.movement.movementCuesHeading}</span>
+          <span>Observable Movement Cues Triggered</span>
         </div>
         {summary.triggeredCues.length > 0 ? (
           <ul className="space-y-1.5">
@@ -157,15 +167,15 @@ export function SessionSummaryCard({
                 key={cue.id}
                 className="flex items-center justify-between gap-3 border-b border-slate-200 px-1 py-2 text-xs text-slate-700"
               >
-                <span>{locale.movement.cues[cue.id] ?? cue.message}</span>
+                <span>{cue.message}</span>
                 <span className="shrink-0 font-mono tabular-nums text-[11px] font-semibold text-slate-600">
-                  {cue.count}×
+                  {cue.count}x
                 </span>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-xs text-slate-500">{locale.movement.noCuesTriggered}</p>
+          <p className="text-xs text-slate-500">No observable cues were triggered during this session.</p>
         )}
       </div>
 
@@ -174,8 +184,8 @@ export function SessionSummaryCard({
         <div className="neutral-strip flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs text-slate-600">
             {summary.mode === "sample-video"
-              ? locale.movement.sampleVideoRecoveryNotice
-              : locale.movement.safetyGateRecoveryNotice}
+              ? "Sample Video Demo session: saving adds this entry to your isolated Sample Recovery Data without affecting personal records."
+              : "Your pre-session safety screening is active (CONTINUE). Save this completed session with its detected repetition count to your Recovery Log."}
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -205,7 +215,7 @@ export function SessionSummaryCard({
       <div className="neutral-strip flex items-start gap-2.5 text-xs leading-relaxed">
         <Info className="h-4 w-4 shrink-0 text-slate-500 mt-0.5" />
         <p>
-          <strong>{locale.movement.nonClinicalAssessmentTitle}</strong> {locale.movement.nonClinicalAssessmentBody}
+          <strong>Not a clinical assessment:</strong> These figures reflect experimental, browser-based landmark observations only. They do not represent a medical score, measure tissue healing, or imply that higher values indicate better recovery. Share questions with your physiotherapist or treating clinician.
         </p>
       </div>
     </section>
