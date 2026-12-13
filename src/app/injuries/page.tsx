@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { INJURY_GUIDES } from "@/data/injuries";
 import { InjuryDiagram } from "@/components/diagrams/InjuryDiagram";
+import { InteractiveKnee3D } from "@/components/injuries/InteractiveKnee3D";
 import { ClinicalCallout } from "@/components/ui/ClinicalCallout";
 
 export default function InjuriesIndexPage() {
@@ -19,11 +20,13 @@ export default function InjuriesIndexPage() {
         These guides are strictly educational. KNEURA does not diagnose knee injuries, infer conditions from symptoms, prescribe individual treatments, or advise against imaging (such as MRI), surgery, or professional care.
       </ClinicalCallout>
 
+      <InteractiveKnee3D showGuideLinks />
+
       <div className="guide-grid grid md:grid-cols-3">
         {INJURY_GUIDES.map((guide) => (
           <article key={guide.slug} className="guide-tile flex flex-col">
             <div className="border-b border-[#E5E7EB] py-4">
-              <InjuryDiagram slug={guide.slug} imageHref={`/injuries/${guide.slug}`} />
+              <InjuryDiagram slug={guide.slug} imageHref={`/injuries/${guide.slug}`} size="education" />
             </div>
             <div className="flex flex-1 flex-col pt-4">
               <h2 className="section-heading">{guide.title}</h2>

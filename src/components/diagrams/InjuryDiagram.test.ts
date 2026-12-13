@@ -8,7 +8,7 @@ import { InjuryDiagram } from "./InjuryDiagram";
 import { INJURY_GUIDES } from "@/data/injuries";
 import injuryImages from "@/data/injury-images.json";
 
-const frameClasses = ["bg-white", "rounded-xl", "overflow-hidden", "object-contain", "w-full", "h-44", "p-2", "border", "border-slate-200/80"];
+const educationFrameClasses = ["bg-white", "rounded-xl", "overflow-hidden", "h-72", "sm:h-80", "max-w-2xl", "mx-auto", "w-full", "object-contain", "h-full", "p-3", "border", "border-slate-200/80"];
 
 describe("bundled injury illustrations", () => {
   for (const guide of INJURY_GUIDES) {
@@ -27,10 +27,11 @@ describe("bundled injury illustrations", () => {
         slug: guide.slug,
         caption: guide.diagramCaption,
         imageHref: `/injuries/${guide.slug}`,
+        size: "education",
       }));
       expect(html).toContain(`src="/images/injuries/${image.file}"`);
       expect(html).not.toContain("<svg");
-      for (const className of frameClasses) expect(html).toContain(className);
+      for (const className of educationFrameClasses) expect(html).toContain(className);
       expect(html).toContain(image.sourceUrl);
       expect(html).toContain(image.licenseUrl);
       expect(html).toContain(image.license);
@@ -40,6 +41,13 @@ describe("bundled injury illustrations", () => {
       expect(html).not.toMatch(/<a[^>]*>(?:(?!<\/a>)[\s\S])*<a\s/);
     });
   }
+
+  it("keeps homepage injury previews compact by default", () => {
+    const html = renderToStaticMarkup(React.createElement(InjuryDiagram, { slug: "patellar-dislocation" }));
+    expect(html).toContain("h-44");
+    expect(html).toContain("p-2");
+    expect(html).not.toContain("h-72");
+  });
 
   it("prepares existing bundled images without curl or network tooling", () => {
     const output = execFileSync(process.execPath, ["scripts/prepare-injury-images.mjs"], {

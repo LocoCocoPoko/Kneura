@@ -6,6 +6,7 @@ import { ArrowLeft, BookOpen, Stethoscope } from "lucide-react";
 import { useKneura } from "@/context/KneuraProvider";
 import { INJURY_GUIDES } from "@/data/injuries";
 import { InjuryDiagram } from "@/components/diagrams/InjuryDiagram";
+import { InteractiveKnee3D } from "@/components/injuries/InteractiveKnee3D";
 import { ClinicalCallout } from "@/components/ui/ClinicalCallout";
 import { ClinicianQuestionsCard } from "@/components/injuries/ClinicianQuestionsCard";
 import { VoiceGuidancePanel } from "@/components/accessibility/VoiceGuidancePanel";
@@ -38,7 +39,7 @@ export function InjuryDetailClient({
   );
 
   return (
-    <div className="product-page max-w-4xl mx-auto space-y-8">
+    <div className="product-page max-w-5xl mx-auto space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/injuries"
@@ -80,7 +81,10 @@ export function InjuryDetailClient({
             {guide.anatomyExplanation}
           </p>
         </div>
-        <InjuryDiagram slug={slug} caption={diagramCaption} />
+        <InjuryDiagram slug={slug} caption={diagramCaption} size="education" />
+        <div className="pt-2">
+          <InteractiveKnee3D initialInjurySlug={slug} />
+        </div>
       </section>
 
       {/* Commonly Reported Symptoms & Why Professional Assessment Matters */}
