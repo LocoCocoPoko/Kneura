@@ -14,6 +14,14 @@ const STATE_LABELS: Record<SitToStandState, string> = {
   LOWERING: "Lowering",
 };
 
+const STATE_CARD_STYLES: Record<SitToStandState, string> = {
+  WAITING_FOR_SEATED: "border-slate-200 bg-slate-50 text-slate-800",
+  SEATED: "border-sky-200 bg-sky-50 text-sky-900",
+  RISING: "border-amber-200 bg-amber-50 text-amber-900",
+  STANDING: "border-emerald-200 bg-emerald-50 text-emerald-900",
+  LOWERING: "border-indigo-200 bg-indigo-50 text-indigo-900",
+};
+
 function formatDuration(ms: number): string {
   const totalSec = Math.max(0, Math.round(ms / 1000));
   const mins = Math.floor(totalSec / 60);
@@ -51,9 +59,13 @@ export function SessionSummaryCard({
 
   return (
     <section
-      className="space-y-5 rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm"
+      className="relative space-y-5 overflow-hidden rounded-2xl border border-slate-200/90 border-t-4 border-t-[#0F766E] bg-white p-6 shadow-sm"
       aria-label="Movement session summary"
     >
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#0F766E] via-sky-500 to-emerald-400"
+      />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -62,12 +74,18 @@ export function SessionSummaryCard({
               Session Summary
             </span>
             {summary.mode === "sample-video" && (
-              <span className="font-mono text-[11px] font-semibold text-slate-600">
+              <span className="rounded-full border border-sky-200 bg-sky-100 px-2.5 py-1 font-mono text-[11px] font-semibold text-sky-800">
                 SAMPLE VIDEO DEMO
               </span>
             )}
             {summary.delegateUsed && (
-              <span className="font-mono text-[11px] text-slate-500">
+              <span
+                className={`rounded-full border px-2.5 py-1 font-mono text-[11px] font-semibold ${
+                  summary.delegateUsed === "GPU"
+                    ? "border-emerald-200 bg-emerald-100 text-emerald-800"
+                    : "border-slate-200 bg-slate-100 text-slate-700"
+                }`}
+              >
                 MediaPipe {summary.delegateUsed}
               </span>
             )}
@@ -88,23 +106,23 @@ export function SessionSummaryCard({
 
       {/* Primary non-scored metrics */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-4">
+        <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/70 p-4">
           <p className="text-xs font-medium text-slate-500">Total Repetitions</p>
-          <p className="mt-1 font-mono tabular-nums text-2xl font-bold text-slate-900">
+          <p className="mt-1 font-mono tabular-nums text-2xl font-bold text-emerald-700">
             {summary.totalRepetitions}
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-4">
+        <div className="rounded-xl border border-sky-200/80 bg-sky-50/70 p-4">
           <p className="text-xs font-medium text-slate-500">Session Duration</p>
-          <p className="mt-1 font-mono tabular-nums text-2xl font-bold text-slate-900">
+          <p className="mt-1 font-mono tabular-nums text-2xl font-bold text-sky-700">
             {formatDuration(summary.durationMs)}
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-4">
+        <div className="rounded-xl border border-indigo-200/80 bg-indigo-50/70 p-4">
           <p className="text-xs font-medium text-slate-500">Avg. Detected Knee Angle</p>
-          <p className="mt-1 font-mono tabular-nums text-2xl font-bold text-slate-900">
+          <p className="mt-1 font-mono tabular-nums text-2xl font-bold text-indigo-700">
             {summary.averageKneeAngle !== null ? `${summary.averageKneeAngle}°` : "—"}
           </p>
           <p className="mt-0.5 text-[11px] text-slate-500">
@@ -114,9 +132,9 @@ export function SessionSummaryCard({
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-4">
+        <div className="rounded-xl border border-amber-200/80 bg-amber-50/60 p-4">
           <p className="text-xs font-medium text-slate-500">Low-Confidence Frames</p>
-          <p className="mt-1 font-mono tabular-nums text-2xl font-bold text-slate-900">
+          <p className="mt-1 font-mono tabular-nums text-2xl font-bold text-amber-800">
             {summary.lowConfidenceFrames}
           </p>
           <p className="mt-0.5 text-[11px] text-slate-500">
@@ -136,12 +154,12 @@ export function SessionSummaryCard({
             {statesOrder.map((st) => (
               <div
                 key={st}
-                className="rounded-lg border border-slate-200/80 bg-slate-50 px-3 py-2.5"
+                className={`rounded-lg border px-3 py-2.5 ${STATE_CARD_STYLES[st]}`}
               >
-                <p className="text-[11px] font-medium text-slate-500 truncate">
+                <p className="truncate text-[11px] font-medium opacity-80">
                   {STATE_LABELS[st]}
                 </p>
-                <p className="font-mono tabular-nums text-sm font-bold text-slate-900">
+                <p className="font-mono tabular-nums text-sm font-bold">
                   {formatSeconds(summary.stateDurationsMs[st])}
                 </p>
               </div>
@@ -168,7 +186,7 @@ export function SessionSummaryCard({
                 className="flex items-center justify-between gap-3 rounded-xl border border-sky-200/70 bg-sky-50/70 px-4 py-2.5 text-xs text-slate-800"
               >
                 <span>{cue.message}</span>
-                <span className="shrink-0 font-mono tabular-nums text-[11px] font-bold text-slate-800">
+                <span className="shrink-0 rounded-full bg-sky-600 px-2.5 py-0.5 font-mono tabular-nums text-xs font-semibold text-white">
                   {cue.count}x
                 </span>
               </li>
